@@ -23,9 +23,10 @@ use App\Http\Controllers\ProfileController as AuthProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome');
-})->name('home');
+Route::get('/', [
+    ProductController::class,
+    'index',
+])->name('home');
 
 Route::get('/produits', [
     ProductController::class,
