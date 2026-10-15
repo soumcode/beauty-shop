@@ -1,0 +1,159 @@
+diff --git a/app/Providers/AppServiceProvider.php b/app/Providers/AppServiceProvider.php
+index 85a8a60..4b39eb3 100644
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -4,6 +4,8 @@ namespace App\Providers;
+ 
+ use App\Models\Order;
+ use App\Observers\OrderObserver;
++use Illuminate\Auth\Notifications\VerifyEmail;
++use Illuminate\Notifications\Messages\MailMessage;
+ use Illuminate\Support\ServiceProvider;
+ 
+ class AppServiceProvider extends ServiceProvider
+@@ -16,5 +18,19 @@ class AppServiceProvider extends ServiceProvider
+     public function boot(): void
+     {
+         Order::observe(OrderObserver::class);
++
++        // E-mail de confirmation d'adresse (envoyé à l'inscription), en français.
++        VerifyEmail::toMailUsing(function (object $notifiable, string $url) {
++            $minutes = config('auth.verification.expire', 60);
++
++            return (new MailMessage)
++                ->subject('Confirmez votre adresse e-mail - Beauty Shop')
++                ->greeting("Bonjour {$notifiable->name},")
++                ->line('Merci de vous être inscrit sur Beauty Shop. Pour confirmer que cette adresse e-mail est bien la vôtre, cliquez sur le bouton ci-dessous.')
++                ->action('Confirmer mon adresse e-mail', $url)
++                ->line("Ce lien est valable {$minutes} minutes.")
++                ->line("Si vous n'êtes pas à l'origine de cette inscription, ignorez simplement cet e-mail : aucun compte ne sera activé.")
++                ->salutation('L\'équipe Beauty Shop');
++        });
+     }
+ }
+diff --git a/resources/js/Pages/Auth/VerifyEmail.jsx b/resources/js/Pages/Auth/VerifyEmail.jsx
+index e4a97cb..5ec29ff 100644
+--- a/resources/js/Pages/Auth/VerifyEmail.jsx
++++ b/resources/js/Pages/Auth/VerifyEmail.jsx
+@@ -13,26 +13,26 @@ export default function VerifyEmail({ status }) {
+ 
+     return (
+         <GuestLayout>
+-            <Head title="Email Verification" />
++            <Head title="Confirmation de l'adresse e-mail" />
+ 
+             <div className="mb-4 text-sm text-gray-600">
+-                Thanks for signing up! Before getting started, could you verify
+-                your email address by clicking on the link we just emailed to
+-                you? If you didn't receive the email, we will gladly send you
+-                another.
++                Merci pour votre inscription ! Avant de commander, confirmez
++                votre adresse e-mail en cliquant sur le lien que nous venons de
++                vous envoyer. Pensez à vérifier vos courriers indésirables. Si
++                vous n'avez rien reçu, nous pouvons vous en renvoyer un.
+             </div>
+ 
+             {status === 'verification-link-sent' && (
+                 <div className="mb-4 text-sm font-medium text-green-600">
+-                    A new verification link has been sent to the email address
+-                    you provided during registration.
++                    Un nouveau lien de confirmation a été envoyé à l'adresse
++                    e-mail indiquée lors de votre inscription.
+                 </div>
+             )}
+ 
+             <form onSubmit={submit}>
+                 <div className="mt-4 flex items-center justify-between">
+                     <PrimaryButton disabled={processing}>
+-                        Resend Verification Email
++                        Renvoyer l'e-mail de confirmation
+                     </PrimaryButton>
+ 
+                     <Link
+@@ -41,7 +41,7 @@ export default function VerifyEmail({ status }) {
+                         as="button"
+                         className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                     >
+-                        Log Out
++                        Se déconnecter
+                     </Link>
+                 </div>
+             </form>
+diff --git a/routes/web.php b/routes/web.php
+index 030a421..469b704 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -146,7 +146,7 @@ Route::middleware('auth')->group(function () {
+     Route::get('/checkout', [
+         CheckoutController::class,
+         'create',
+-    ])->name('checkout');
++    ])->middleware('verified')->name('checkout');
+ 
+     Route::get(
+         '/promotion/check',
+@@ -156,7 +156,7 @@ Route::middleware('auth')->group(function () {
+     Route::post('/checkout', [
+         CheckoutController::class,
+         'store',
+-    ])->name('checkout.store');
++    ])->middleware('verified')->name('checkout.store');
+ 
+     Route::get('/commandes/{order}/confirmation', [
+         CheckoutController::class,
+diff --git a/tests/Feature/CheckoutEmailVerificationTest.php b/tests/Feature/CheckoutEmailVerificationTest.php
+new file mode 100644
+index 0000000..62d017d
+--- /dev/null
++++ b/tests/Feature/CheckoutEmailVerificationTest.php
+@@ -0,0 +1,50 @@
++<?php
++
++use App\Models\User;
++use Illuminate\Auth\Notifications\VerifyEmail;
++use Illuminate\Support\Facades\Notification;
++
++test('unverified client is sent to the email verification page from checkout', function () {
++    $user = User::factory()->unverified()->create();
++
++    $this->actingAs($user)
++        ->get(route('checkout'))
++        ->assertRedirect(route('verification.notice'));
++});
++
++test('unverified client cannot place an order', function () {
++    $user = User::factory()->unverified()->create();
++
++    $this->actingAs($user)
++        ->post(route('checkout.store'), [])
++        ->assertRedirect(route('verification.notice'));
++
++    $this->assertDatabaseCount('orders', 0);
++});
++
++test('verified client can open the checkout page', function () {
++    $user = User::factory()->create();
++
++    $this->actingAs($user)
++        ->get(route('checkout'))
++        ->assertOk();
++});
++
++test('registering sends the French verification email', function () {
++    Notification::fake();
++
++    $this->post(route('register'), [
++        'name' => 'Awa',
++        'email' => 'awa@example.com',
++        'password' => 'password-12345',
++        'password_confirmation' => 'password-12345',
++    ]);
++
++    $user = User::where('email', 'awa@example.com')->firstOrFail();
++
++    Notification::assertSentTo($user, VerifyEmail::class, function ($notification) use ($user) {
++        $mail = $notification->toMail($user);
++
++        return $mail->subject === 'Confirmez votre adresse e-mail - Beauty Shop';
++    });
++});
