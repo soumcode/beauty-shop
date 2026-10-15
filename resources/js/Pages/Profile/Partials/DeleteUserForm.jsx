@@ -53,10 +53,9 @@ export default function DeleteUserForm({ className = '' }) {
                 </h2>
 
                 <p className="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Before deleting your account,
-                    please download any data or information that you wish to
-                    retain.
+                    Your account and personal details will be deleted. Your
+                    order history will be retained without being linked to your
+                    account.
                 </p>
             </header>
 
@@ -71,10 +70,9 @@ export default function DeleteUserForm({ className = '' }) {
                     </h2>
 
                     <p className="mt-1 text-sm text-gray-600">
-                        Once your account is deleted, all of its resources and
-                        data will be permanently deleted. Please enter your
-                        password to confirm you would like to permanently delete
-                        your account.
+                        Your account and personal details will be deleted, but
+                        your order history will be retained without being
+                        linked to your account. Enter your password to confirm.
                     </p>
 
                     <div className="mt-6">

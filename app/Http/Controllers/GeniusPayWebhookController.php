@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class GeniusPayWebhookController extends Controller
 {
-    public function handle(Request $request)
+    public function handle(Request $request): JsonResponse
     {
-
         $signature = $request->header(
             'X-Webhook-Signature'
         );
@@ -40,6 +41,14 @@ class GeniusPayWebhookController extends Controller
             ], 400);
         }
 
+        $webhookSecret = config('services.geniuspay.webhook_secret');
+
+        if (! is_string($webhookSecret) || $webhookSecret === '') {
+            return response()->json([
+                'message' => 'Le webhook GeniusPay n’est pas configuré.',
+            ], 503);
+        }
+
         $rawPayload = $request->getContent();
 
         $signedData =
@@ -48,7 +57,7 @@ class GeniusPayWebhookController extends Controller
         $expectedSignature = hash_hmac(
             'sha256',
             $signedData,
-            config('services.geniuspay.webhook_secret')
+            $webhookSecret
         );
 
         if (
@@ -143,15 +152,30 @@ class GeniusPayWebhookController extends Controller
         DB::transaction(function () use (
             $payment,
             $event
-        ) {
-            $order = $payment->order()
+        ): void {
+            $lockedPayment = Payment::query()
+                ->whereKey($payment->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (
+                in_array(
+                    $lockedPayment->status,
+                    ['completed', 'failed'],
+                    true
+                )
+            ) {
+                return;
+            }
+
+            $order = $lockedPayment->order()
                 ->lockForUpdate()
                 ->firstOrFail();
 
             switch ($event) {
                 case 'payment.success':
                     $this->handleSuccess(
-                        $payment,
+                        $lockedPayment,
                         $order
                     );
 
@@ -161,7 +185,7 @@ class GeniusPayWebhookController extends Controller
                 case 'payment.cancelled':
                 case 'payment.expired':
                     $this->handleFailure(
-                        $payment,
+                        $lockedPayment,
                         $order,
                         $event
                     );
@@ -177,7 +201,7 @@ class GeniusPayWebhookController extends Controller
 
     private function handleSuccess(
         Payment $payment,
-        $order
+        Order $order
     ): void {
         $payment->update([
             'status' => 'completed',
@@ -191,10 +215,9 @@ class GeniusPayWebhookController extends Controller
 
     private function handleFailure(
         Payment $payment,
-        $order,
+        Order $order,
         string $event
     ): void {
-
         $order->load('items');
 
         foreach ($order->items as $item) {

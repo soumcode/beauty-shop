@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Order;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -52,6 +53,17 @@ test('email verification status is unchanged when the email address is unchanged
 
 test('user can delete their account', function () {
     $user = User::factory()->create();
+    $order = Order::query()->create([
+        'user_id' => $user->id,
+        'subtotal' => 1000,
+        'total' => 1000,
+        'delivery_name' => 'Test User',
+        'delivery_phone' => '0102030405',
+        'delivery_city' => 'Abidjan',
+        'delivery_commune' => 'Cocody',
+        'delivery_quartier' => 'Angré',
+        'delivery_address' => 'Test address',
+    ]);
 
     $response = $this
         ->actingAs($user)
@@ -65,6 +77,8 @@ test('user can delete their account', function () {
 
     $this->assertGuest();
     $this->assertNull($user->fresh());
+    $this->assertModelExists($order->fresh());
+    $this->assertNull($order->fresh()->user_id);
 });
 
 test('correct password must be provided to delete account', function () {

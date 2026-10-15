@@ -52,8 +52,9 @@ Route::post(
 );
 
 Route::get('/paiement/succes', function () {
-    return redirect()->route('client.orders.index')
-        ->with('success', 'Paiement effectué avec succès.');
+    return redirect()->route('client.orders.index', [
+        'paiement' => 'succes',
+    ]);
 })->name('payment.success');
 
 Route::get('/paiement/echec', function () {
@@ -146,7 +147,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout', [
         CheckoutController::class,
         'create',
-    ])->name('checkout');
+    ])->middleware('verified')->name('checkout');
 
     Route::get(
         '/promotion/check',
@@ -156,7 +157,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout', [
         CheckoutController::class,
         'store',
-    ])->name('checkout.store');
+    ])->middleware('verified')->name('checkout.store');
 
     Route::get('/commandes/{order}/confirmation', [
         CheckoutController::class,

@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react'
+import { useEffect } from 'react'
 import {
     CalendarDays,
     CreditCard,
@@ -17,8 +18,23 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
 import AppLayout from '@/layouts/AppLayout'
+import { useCart } from '@/contexts/CartContext'
 
 export default function Index({ orders }) {
+    const { clearCart } = useCart()
+
+    // Retour de GeniusPay après un paiement en ligne : la commande existe déjà,
+    // on peut donc vider le panier, puis nettoyer l'URL.
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search)
+
+        if (params.get('paiement') === 'succes') {
+            clearCart()
+
+            window.history.replaceState({}, '', window.location.pathname)
+        }
+    }, [])
+
     const statusLabels = {
         pending: 'En attente',
         confirmed: 'Confirmée',

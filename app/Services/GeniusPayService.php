@@ -10,6 +10,14 @@ class GeniusPayService
 {
     public function createPayment(Order $order): array
     {
+        $digits = preg_replace('/\D+/', '', (string) $order->delivery_phone);
+
+        $phone = $digits === ''
+            ? null
+            : (str_starts_with($digits, '225') ? '+'.$digits : '+225'.$digits);
+
+        // Sans "payment_method", GeniusPay renvoie une page de checkout hébergée
+        // où le client choisit Wave, Orange, MTN, Moov ou carte Visa/Mastercard.
         $response = Http::withHeaders([
             'X-API-Key' => config('services.geniuspay.api_key'),
             'X-API-Secret' => config('services.geniuspay.api_secret'),
@@ -24,8 +32,6 @@ class GeniusPayService
 
                     'currency' => 'XOF',
 
-                    'payment_method' => $order->payment_provider,
-
                     'description' => "Commande Beauty Shop #{$order->id}",
 
                     'customer' => [
@@ -33,12 +39,14 @@ class GeniusPayService
 
                         'email' => $order->user?->email,
 
-                        'phone' => $order->delivery_phone,
+                        'phone' => $phone,
 
                         'country' => 'CI',
                     ],
 
-                    'return_url' => config('services.geniuspay.success_url'),
+                    'success_url' => config('services.geniuspay.success_url'),
+
+                    'error_url' => config('services.geniuspay.error_url'),
 
                     'metadata' => [
                         'order_id' => (string) $order->id,

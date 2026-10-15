@@ -84,7 +84,7 @@ test('guest cannot confirm an order', function () {
     $this->assertDatabaseCount('orders', 0);
 });
 
-test('client can start an online payment with GeniusPay', function (string $paymentProvider) {
+test('client can start an online payment with GeniusPay hosted checkout', function () {
     config([
         'services.geniuspay.api_key' => 'test-api-key',
         'services.geniuspay.api_secret' => 'test-api-secret',
@@ -129,7 +129,6 @@ test('client can start an online payment with GeniusPay', function (string $paym
             'quartier' => 'Riviera',
             'address' => 'Près de la pharmacie',
             'payment_method' => 'online',
-            'payment_provider' => $paymentProvider,
             'items' => [
                 ['id' => $product->id, 'quantity' => 1],
             ],
@@ -145,7 +144,7 @@ test('client can start an online payment with GeniusPay', function (string $paym
     $this->assertDatabaseHas('orders', [
         'id' => $order->id,
         'payment_method' => 'online',
-        'payment_provider' => $paymentProvider,
+        'payment_provider' => null,
         'payment_status' => 'pending',
     ]);
     $this->assertDatabaseHas('payments', [
@@ -159,15 +158,14 @@ test('client can start an online payment with GeniusPay', function (string $paym
 
     Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://geniuspay.test/api/v1/payments'
         && $request['amount'] === 20000
-        && $request['payment_method'] === $paymentProvider
+        && ! isset($request['payment_method'])
+        && $request['success_url'] === 'https://beauty-shop.test/paiement/succes'
+        && $request['error_url'] === 'https://beauty-shop.test/paiement/echec'
+        && $request['customer']['phone'] === '+2250700000000'
     );
-})->with([
-    'Wave' => 'wave_ci',
-    'Orange Money' => 'orange_money_ci',
-    'MTN Money' => 'mtn_money_ci',
-]);
+});
 
-test('online payment requires a supported provider', function () {
+test('online payment rejects an unknown legacy provider', function () {
     $user = User::factory()->create();
     $category = Category::create([
         'name' => 'Parfums',
@@ -193,16 +191,52 @@ test('online payment requires a supported provider', function () {
             'quartier' => 'Riviera',
             'address' => 'Près de la pharmacie',
             'payment_method' => 'online',
+            'payment_provider' => 'paypal',
             'items' => [
                 ['id' => $product->id, 'quantity' => 1],
             ],
         ]);
 
     $response->assertRedirect(route('checkout'));
-    $response->assertSessionHasErrors([
-        'payment_provider' => 'Veuillez choisir Wave, Orange Money ou MTN Money.',
-    ]);
+    $response->assertSessionHasErrors('payment_provider');
     $this->assertDatabaseCount('orders', 0);
+});
+
+test('checkout rejects duplicate product entries', function () {
+    $user = User::factory()->create();
+    $category = Category::create([
+        'name' => 'Parfums',
+        'slug' => 'parfums',
+    ]);
+    $product = Product::create([
+        'category_id' => $category->id,
+        'name' => 'Parfum Fresh',
+        'slug' => 'parfum-fresh',
+        'price' => 18000,
+        'stock' => 3,
+        'status' => 'active',
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->from(route('checkout'))
+        ->post(route('checkout.store'), [
+            'name' => 'Awa',
+            'phone' => '0700000000',
+            'city' => 'Abidjan',
+            'commune' => 'Cocody',
+            'quartier' => 'Riviera',
+            'address' => 'Près de la pharmacie',
+            'items' => [
+                ['id' => $product->id, 'quantity' => 2],
+                ['id' => $product->id, 'quantity' => 2],
+            ],
+        ]);
+
+    $response->assertRedirect(route('checkout'));
+    $response->assertSessionHasErrors('items.1.id');
+    $this->assertDatabaseCount('orders', 0);
+    expect($product->refresh()->stock)->toBe(3);
 });
 
 test('client order is cancelled and stock restored when GeniusPay rejects payment setup', function () {
@@ -322,4 +356,9 @@ test('client order is cancelled and stock restored when GeniusPay is unreachable
     ]);
     expect($product->refresh()->stock)->toBe(3);
     $this->assertDatabaseCount('payments', 0);
+});
+
+test('successful GeniusPay return redirects to the orders page with a success marker', function () {
+    $this->get(route('payment.success'))
+        ->assertRedirect(route('client.orders.index', ['paiement' => 'succes']));
 });

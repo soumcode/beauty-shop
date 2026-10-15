@@ -128,6 +128,7 @@ class CheckoutController extends Controller
                 'required',
                 'integer',
                 'exists:products,id',
+                'distinct',
             ],
             'items.*.quantity' => [
                 'required',
@@ -156,15 +157,6 @@ class CheckoutController extends Controller
 
         $paymentMethod = $validated['payment_method'] ?? 'cash_on_delivery';
         $paymentProvider = $validated['payment_provider'] ?? null;
-
-        if (
-            $paymentMethod === 'online'
-            && empty($paymentProvider)
-        ) {
-            throw ValidationException::withMessages([
-                'payment_provider' => 'Veuillez choisir Wave, Orange Money ou MTN Money.',
-            ]);
-        }
 
         if (
             $paymentProvider !== null
@@ -348,6 +340,8 @@ class CheckoutController extends Controller
 
             return redirect()->route('orders.confirmation', $order);
         } catch (\Throwable $exception) {
+            report($exception);
+
             if ($order instanceof Order) {
                 $this->cancelUnpaidOrder($order);
             }

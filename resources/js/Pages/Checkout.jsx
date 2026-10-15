@@ -6,7 +6,6 @@ import {
 
 import {
     ArrowLeft,
-    Check,
     MapPin,
     ShoppingBag,
 } from 'lucide-react'
@@ -79,6 +78,8 @@ export default function Checkout({
         items: [],
 
         promotion_code: '',
+
+        payment_method: 'cash_on_delivery',
     })
 
     const [
@@ -827,30 +828,76 @@ export default function Checkout({
 
                             <CardContent>
 
-                                <div className="rounded-lg border p-4">
+                                <div className="space-y-3">
 
-                                    <div className="flex items-center gap-3">
-
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                                            <Check className="h-5 w-5" />
-                                        </div>
+                                    <label
+                                        className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${
+                                            form.data.payment_method === 'online'
+                                                ? 'border-primary'
+                                                : ''
+                                        }`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="payment_method"
+                                            className="mt-1"
+                                            checked={
+                                                form.data.payment_method === 'online'
+                                            }
+                                            onChange={() =>
+                                                form.setData(
+                                                    'payment_method',
+                                                    'online'
+                                                )
+                                            }
+                                        />
 
                                         <div>
-
                                             <p className="font-medium">
-                                                Paiement à la
-                                                livraison
+                                                Payer en ligne
                                             </p>
 
                                             <p className="text-sm text-muted-foreground">
-                                                Vous paierez votre
-                                                commande au moment
-                                                de la livraison.
+                                                Wave, Orange Money, MTN Money,
+                                                Moov Money ou carte Visa /
+                                                Mastercard.
+                                            </p>
+                                        </div>
+                                    </label>
+
+                                    <label
+                                        className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${
+                                            form.data.payment_method === 'cash_on_delivery'
+                                                ? 'border-primary'
+                                                : ''
+                                        }`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="payment_method"
+                                            className="mt-1"
+                                            checked={
+                                                form.data.payment_method === 'cash_on_delivery'
+                                            }
+                                            onChange={() =>
+                                                form.setData(
+                                                    'payment_method',
+                                                    'cash_on_delivery'
+                                                )
+                                            }
+                                        />
+
+                                        <div>
+                                            <p className="font-medium">
+                                                Paiement à la livraison
                                             </p>
 
+                                            <p className="text-sm text-muted-foreground">
+                                                Vous paierez votre commande au
+                                                moment de la livraison.
+                                            </p>
                                         </div>
-
-                                    </div>
+                                    </label>
 
                                 </div>
 

@@ -22,6 +22,10 @@ export default {
                     DEFAULT: 'var(--primary)',
                     foreground: 'var(--primary-foreground)',
                 },
+                brand: {
+                    coral: 'var(--brand-coral)',
+                    peach: 'var(--brand-peach)',
+                },
                 secondary: {
                     DEFAULT: 'var(--secondary)',
                     foreground: 'var(--secondary-foreground)',
