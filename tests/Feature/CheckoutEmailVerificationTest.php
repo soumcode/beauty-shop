@@ -4,20 +4,22 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 
-test('unverified client is sent to the email verification page from checkout', function () {
+test('unverified client can open the checkout page', function () {
     $user = User::factory()->unverified()->create();
 
     $this->actingAs($user)
         ->get(route('checkout'))
-        ->assertRedirect(route('verification.notice'));
+        ->assertOk();
 });
 
-test('unverified client cannot place an order', function () {
+test('unverified client can submit checkout and receives normal validation errors', function () {
     $user = User::factory()->unverified()->create();
 
     $this->actingAs($user)
+        ->from(route('checkout'))
         ->post(route('checkout.store'), [])
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('checkout'))
+        ->assertSessionHasErrors(['name', 'phone', 'city', 'commune', 'quartier', 'address', 'items']);
 
     $this->assertDatabaseCount('orders', 0);
 });

@@ -1,10 +1,24 @@
 import {
     BarChart3,
     Bell,
+    CheckCircle,
+    CreditCard,
     Heart,
+    House,
+    MapPin,
+    PackageCheck,
+    PackageSearch,
+    Pencil,
+    Plus,
+    Receipt,
+    Settings,
+    Tags,
+    Truck,
+    UserRound,
+    Users,
+    Warehouse,
     LayoutDashboard,
     LogOut,
-    MapPin,
     Package,
     ShoppingBag,
     ShoppingCart,
@@ -20,10 +34,52 @@ import {
 
 import { useState } from 'react'
 
+const pageContexts = {
+    'Admin/Categories/Create': { label: 'Nouvelle catégorie', icon: Plus },
+    'Admin/Categories/Edit': { label: 'Modifier la catégorie', icon: Pencil },
+    'Admin/Categories/Index': { label: 'Catégories', icon: Tags },
+    'Admin/Dashboard': { label: 'Dashboard', icon: LayoutDashboard },
+    'Admin/Drivers/Create': { label: 'Nouveau livreur', icon: Plus },
+    'Admin/Drivers/Edit': { label: 'Modifier le livreur', icon: Pencil },
+    'Admin/Drivers/Index': { label: 'Livreurs', icon: Users },
+    'Admin/Orders/Index': { label: 'Commandes', icon: Receipt },
+    'Admin/Orders/Show': { label: 'Détail de la commande', icon: PackageCheck },
+    'Admin/Products/Create': { label: 'Nouveau produit', icon: Plus },
+    'Admin/Products/Edit': { label: 'Modifier le produit', icon: Pencil },
+    'Admin/Products/Index': { label: 'Produits', icon: ShoppingBag },
+    'Admin/Promotions/Create': { label: 'Nouvelle promotion', icon: Plus },
+    'Admin/Promotions/Edit': { label: 'Modifier la promotion', icon: Pencil },
+    'Admin/Promotions/Index': { label: 'Promotions', icon: Tags },
+    'Admin/Stock/Index': { label: 'Gestion du stock', icon: Warehouse },
+    Cart: { label: 'Mon panier', icon: ShoppingCart },
+    Checkout: { label: 'Paiement', icon: CreditCard },
+    'Client/Addresses/Create': { label: 'Nouvelle adresse', icon: Plus },
+    'Client/Addresses/Edit': { label: 'Modifier une adresse', icon: Pencil },
+    'Client/Addresses/Index': { label: 'Mes adresses', icon: MapPin },
+    'Client/Dashboard': { label: 'Mon dashboard', icon: LayoutDashboard },
+    'Client/Favorites/Index': { label: 'Mes favoris', icon: Heart },
+    'Client/Notifications/Index': { label: 'Mes notifications', icon: Bell },
+    'Client/Orders/Index': { label: 'Mes commandes', icon: Package },
+    'Client/Orders/Show': { label: 'Détail de la commande', icon: PackageCheck },
+    'Client/Profile': { label: 'Mon profil', icon: UserRound },
+    'Livreur/Dashboard': { label: 'Dashboard livreur', icon: LayoutDashboard },
+    'Livreur/Deliveries/Index': { label: 'Mes livraisons', icon: Truck },
+    'Livreur/Deliveries/Show': { label: 'Détail de la livraison', icon: Truck },
+    'Orders/Confirmation': { label: 'Confirmation de commande', icon: CheckCircle },
+    'Profile/Edit': { label: 'Mon profil', icon: Settings },
+    'Products/Index': { label: 'Catalogue produits', icon: PackageSearch },
+    'Products/Show': { label: 'Détail du produit', icon: ShoppingBag },
+}
+
 export default function AppLayout({ children }) {
-    const { auth } = usePage().props
+    const { auth, component } = usePage()
 
     const user = auth?.user
+    const pageContext = pageContexts[component] ?? {
+        label: 'Ma Boutique',
+        icon: House,
+    }
+    const PageIcon = pageContext.icon
 
     const unreadNotificationsCount =
         auth?.unreadNotificationsCount ?? 0
@@ -171,8 +227,9 @@ export default function AppLayout({ children }) {
                         href={route(
                             'products.index'
                         )}
-                        className="text-xl font-bold"
+                        className="flex items-center gap-2 text-xl font-bold"
                     >
+                        <PageIcon className="h-5 w-5 text-primary" aria-hidden="true" />
                         Ma Boutique
                     </Link>
 
@@ -395,8 +452,11 @@ export default function AppLayout({ children }) {
 
                             <div>
 
-                                <h1 className="text-lg font-semibold">
-                                    Ma Boutique
+                                <h1 className="flex items-center gap-2 text-lg font-semibold">
+                                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                        <PageIcon className="h-5 w-5" aria-hidden="true" />
+                                    </span>
+                                    {pageContext.label}
                                 </h1>
 
                                 <p className="text-sm text-muted-foreground">

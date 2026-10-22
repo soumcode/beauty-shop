@@ -147,7 +147,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout', [
         CheckoutController::class,
         'create',
-    ])->middleware('verified')->name('checkout');
+    ])->name('checkout');
 
     Route::get(
         '/promotion/check',
@@ -157,7 +157,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout', [
         CheckoutController::class,
         'store',
-    ])->middleware('verified')->name('checkout.store');
+    ])->name('checkout.store');
 
     Route::get('/commandes/{order}/confirmation', [
         CheckoutController::class,

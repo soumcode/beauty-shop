@@ -1,10 +1,14 @@
 import { Link, router, usePage } from '@inertiajs/react'
 import {
     LogOut,
+    Home,
+    LogIn,
     Menu,
+    Search,
     ShoppingBag,
     ShoppingCart,
     User,
+    UserPlus,
     X,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -44,50 +48,43 @@ export default function PublicLayout({ children }) {
 
     return (
         <div className="min-h-screen bg-background">
-            {}
             <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-                    {}
                     <Link
                         href={route('home')}
                         className="flex items-center gap-2 text-xl font-bold"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        <ShoppingBag className="h-6 w-6" />
-
+                        <ShoppingBag className="h-6 w-6" aria-hidden="true" />
                         <span>Beauty Shop</span>
                     </Link>
 
-                    {}
                     <nav className="hidden items-center gap-6 md:flex">
                         <Link
                             href={route('home')}
-                            className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                            className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
                         >
+                            <Home className="h-4 w-4" aria-hidden="true" />
                             Accueil
                         </Link>
 
                         <Link
                             href={route('products.index')}
-                            className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                            className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
                         >
+                            <Search className="h-4 w-4" aria-hidden="true" />
                             Produits
                         </Link>
                     </nav>
 
-                    {}
                     <div className="hidden items-center gap-3 md:flex">
-
-                        {}
                         <Link
                             href={route('cart.index')}
                             className="relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-muted"
                         >
                             <ShoppingCart className="h-5 w-5" />
-
                             <span>Panier</span>
-
                             {cartCount > 0 && (
                                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground">
                                     {cartCount}
@@ -99,15 +96,17 @@ export default function PublicLayout({ children }) {
                             <>
                                 <Link
                                     href={route('login')}
-                                    className="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-muted"
+                                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-muted"
                                 >
+                                    <LogIn className="h-4 w-4" aria-hidden="true" />
                                     Connexion
                                 </Link>
 
                                 <Link
                                     href={route('register')}
-                                    className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+                                    className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
                                 >
+                                    <UserPlus className="h-4 w-4" aria-hidden="true" />
                                     Inscription
                                 </Link>
                             </>
@@ -118,7 +117,6 @@ export default function PublicLayout({ children }) {
                                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-muted"
                                 >
                                     <User className="h-5 w-5" />
-
                                     <span>{user.name}</span>
                                 </Link>
 
@@ -128,67 +126,51 @@ export default function PublicLayout({ children }) {
                                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
                                 >
                                     <LogOut className="h-5 w-5" />
-
                                     <span>Déconnexion</span>
                                 </button>
                             </>
                         )}
                     </div>
 
-                    {}
                     <button
                         type="button"
                         className="rounded-md p-2 md:hidden"
-                        onClick={() =>
-                            setMobileMenuOpen(!mobileMenuOpen)
-                        }
+                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                     >
-                        {mobileMenuOpen ? (
-                            <X className="h-6 w-6" />
-                        ) : (
-                            <Menu className="h-6 w-6" />
-                        )}
+                        {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                     </button>
                 </div>
 
-                {}
                 {mobileMenuOpen && (
                     <div className="border-t bg-background md:hidden">
                         <div className="space-y-1 px-4 py-4">
-
                             <Link
                                 href={route('home')}
-                                onClick={() =>
-                                    setMobileMenuOpen(false)
-                                }
-                                className="block rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
                             >
+                                <Home className="h-5 w-5" aria-hidden="true" />
                                 Accueil
                             </Link>
 
                             <Link
                                 href={route('products.index')}
-                                onClick={() =>
-                                    setMobileMenuOpen(false)
-                                }
-                                className="block rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
                             >
+                                <Search className="h-5 w-5" aria-hidden="true" />
                                 Produits
                             </Link>
 
                             <Link
                                 href={route('cart.index')}
-                                onClick={() =>
-                                    setMobileMenuOpen(false)
-                                }
+                                onClick={() => setMobileMenuOpen(false)}
                                 className="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
                             >
                                 <span className="flex items-center gap-2">
                                     <ShoppingCart className="h-5 w-5" />
-
                                     Panier
                                 </span>
-
                                 {cartCount > 0 && (
                                     <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs text-primary-foreground">
                                         {cartCount}
@@ -200,21 +182,19 @@ export default function PublicLayout({ children }) {
                                 <>
                                     <Link
                                         href={route('login')}
-                                        onClick={() =>
-                                            setMobileMenuOpen(false)
-                                        }
-                                        className="block rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
                                     >
+                                        <LogIn className="h-5 w-5" aria-hidden="true" />
                                         Connexion
                                     </Link>
 
                                     <Link
                                         href={route('register')}
-                                        onClick={() =>
-                                            setMobileMenuOpen(false)
-                                        }
-                                        className="block rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground"
                                     >
+                                        <UserPlus className="h-4 w-4" aria-hidden="true" />
                                         Inscription
                                     </Link>
                                 </>
@@ -222,13 +202,10 @@ export default function PublicLayout({ children }) {
                                 <>
                                     <Link
                                         href={getDashboardRoute()}
-                                        onClick={() =>
-                                            setMobileMenuOpen(false)
-                                        }
+                                        onClick={() => setMobileMenuOpen(false)}
                                         className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
                                     >
                                         <User className="h-5 w-5" />
-
                                         Mon espace
                                     </Link>
 
@@ -238,7 +215,6 @@ export default function PublicLayout({ children }) {
                                         className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-left text-sm font-medium hover:bg-muted"
                                     >
                                         <LogOut className="h-5 w-5" />
-
                                         Déconnexion
                                     </button>
                                 </>
@@ -247,8 +223,6 @@ export default function PublicLayout({ children }) {
                     </div>
                 )}
             </header>
-
-            {}
             <main>{children}</main>
         </div>
     )
