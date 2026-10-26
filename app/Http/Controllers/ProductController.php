@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -226,13 +225,17 @@ class ProductController extends Controller
         ]);
     }
 
-    private function publicCategories(): Collection
+    /**
+     * @return list<array{id: int, name: string, description: ?string}>
+     */
+    private function publicCategories(): array
     {
-        return Cache::remember('public.active_categories', now()->addHour(), function () {
+        return Cache::remember('public.active_categories.v2', now()->addHour(), function () {
             return Category::query()
                 ->where('is_active', true)
                 ->orderBy('name')
-                ->get(['id', 'name', 'description']);
+                ->get(['id', 'name', 'description'])
+                ->toArray();
         });
     }
 }

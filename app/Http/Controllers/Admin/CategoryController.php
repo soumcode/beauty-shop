@@ -30,7 +30,7 @@ class CategoryController extends Controller
         $validated = $request->validated();
 
         Category::create($validated);
-        Cache::forget('public.active_categories');
+        Cache::forget('public.active_categories.v2');
 
         return redirect()
             ->route('admin.categories.index')
@@ -49,7 +49,7 @@ class CategoryController extends Controller
         $validated = $request->validated();
 
         $category->update($validated);
-        Cache::forget('public.active_categories');
+        Cache::forget('public.active_categories.v2');
 
         return redirect()
             ->route('admin.categories.index')
@@ -59,7 +59,7 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $category->delete();
-        Cache::forget('public.active_categories');
+        Cache::forget('public.active_categories.v2');
 
         return redirect()
             ->route('admin.categories.index')

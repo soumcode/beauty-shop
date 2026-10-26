@@ -12,6 +12,14 @@ test('the homepage is available', function () {
     $response->assertStatus(200);
 });
 
+test('homepage ignores an incompatible legacy category cache entry', function () {
+    Cache::put('public.active_categories', new stdClass);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('categories', 0));
+});
+
 test('public category cache is refreshed when an admin updates a category', function () {
     Cache::flush();
     $category = Category::create([
