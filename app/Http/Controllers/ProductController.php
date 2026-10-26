@@ -5,11 +5,47 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Review;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ProductController extends Controller
 {
+    public function home()
+    {
+        return Inertia::render('Welcome', [
+            'categories' => Category::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'description']),
+            'featuredProducts' => Product::query()
+                ->with('category:id,name')
+                ->where('status', 'active')
+                ->where('stock', '>', 0)
+                ->latest()
+                ->limit(3)
+                ->get([
+                    'id',
+                    'category_id',
+                    'name',
+                    'slug',
+                    'description',
+                    'price',
+                    'image',
+                    'stock',
+                ]),
+            'reviews' => Review::query()
+                ->with(['user:id,name', 'product:id,name'])
+                ->whereNotNull('comment')
+                ->where('comment', '!=', '')
+                ->latest()
+                ->limit(3)
+                ->get(['id', 'user_id', 'product_id', 'rating', 'comment']),
+            'averageRating' => round((float) (Review::query()->avg('rating') ?? 0), 1),
+            'reviewCount' => Review::query()->count(),
+        ]);
+    }
+
     public function index(Request $request)
     {
         $search = $request->input('search');

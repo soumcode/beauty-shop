@@ -11,29 +11,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-export default function Welcome({ auth }) {
-    const categories = [
-        { title: 'Soins du visage', description: 'Hydratation, éclat et routine premium', accent: 'bg-amber-50 text-amber-900' },
-        { title: 'Beauté corporelle', description: 'Peaux souples, éclat instantané et confort', accent: 'bg-rose-50 text-rose-900' },
-        { title: 'Parfums & luxe', description: 'Fragrances sensuelles et signatures raffinées', accent: 'bg-stone-100 text-stone-800' },
-    ]
-
-    const featuredProducts = [
-        { name: 'Huile de Rose Gold', price: '12 500 FCFA', tag: 'Best seller' },
-        { name: 'Serum Éclat Lumière', price: '15 000 FCFA', tag: 'Nouveau' },
-        { name: 'Crème de Nuit Velvet', price: '18 500 FCFA', tag: 'Premium' },
-    ]
-
+export default function Welcome({ categories = [], featuredProducts = [], reviews = [], averageRating = 0, reviewCount = 0 }) {
     const promises = [
-        { icon: Crown, title: 'Produits sélectionnés', text: 'Des marques reconnues pour leur efficacité, leur qualité et leur luxe discret.' },
-        { icon: Heart, title: 'Bien-être beauté', text: 'Une routine pensée pour chaque type de peau, chaque besoin et chaque moment.' },
-        { icon: ShoppingBag, title: 'Livraison rapide', text: 'Commande simple, suivi fluide et livraison rapide partout à Abidjan.' },
-    ]
-
-    const testimonials = [
-        { quote: 'Le packaging est magnifique, la qualité est au rendez-vous et la livraison a été ultra rapide.', author: 'Aïcha B.' },
-        { quote: 'J’ai enfin trouvé une boutique qui allie luxe, efficacité et simplicité sur mobile.', author: 'Marie K.' },
-        { quote: 'Les routines proposées sont parfaites pour mon type de peau. Je recommande sans hésiter.', author: 'Nadia D.' },
+        { icon: Crown, title: 'Sélection beauté', text: 'Des produits choisis pour accompagner vos routines et révéler votre éclat.' },
+        { icon: Heart, title: 'Votre bien-être', text: 'Une expérience pensée pour prendre soin de vous, simplement.' },
+        { icon: ShoppingBag, title: 'Livraison à Abidjan', text: 'Commandez en ligne et faites-vous livrer dans la région d’Abidjan.' },
     ]
 
     return (
@@ -53,7 +35,7 @@ export default function Welcome({ auth }) {
                             <div className="space-y-6 pt-8 text-center lg:text-left">
                                 <Badge variant="outline" className="inline-flex items-center gap-2 border-primary/30 bg-primary/5 px-4 py-1 text-sm text-primary">
                                     <Sparkles className="h-3.5 w-3.5" />
-                                    L’excellence du soin et de la beauté
+                                    Beauté, soin et élégance
                                 </Badge>
 
                                 <h1 className="font-heading text-4xl leading-tight tracking-tight text-[#2d1b12] sm:text-5xl lg:text-7xl">
@@ -61,8 +43,7 @@ export default function Welcome({ auth }) {
                                 </h1>
 
                                 <p className="mx-auto max-w-xl text-base text-muted-foreground sm:text-lg lg:mx-0">
-                                    Une expérience beauté premium pensée pour votre routine, votre style et votre peau.
-                                    Produits raffinés, livraison rapide et soins de luxe à Abidjan.
+                                    Découvrez une sélection de soins et de produits beauté, avec une expérience de commande simple et une livraison disponible à Abidjan.
                                 </p>
 
                                 <div className="flex flex-col items-center gap-4 sm:flex-row lg:items-start">
@@ -80,9 +61,13 @@ export default function Welcome({ auth }) {
                                 </div>
 
                                 <div className="flex flex-wrap items-center justify-center gap-6 pt-2 text-sm text-muted-foreground lg:justify-start">
-                                    <span className="flex items-center gap-2"><Star className="h-4 w-4 fill-current text-primary" /> 4.9/5 clients</span>
-                                    <span className="flex items-center gap-2"><Heart className="h-4 w-4 text-primary" /> 10k+ clientes satisfaites</span>
-                                    <span className="flex items-center gap-2"><ShoppingBag className="h-4 w-4 text-primary" /> Livraison Abidjan</span>
+                                    {reviewCount > 0 && (
+                                        <span className="flex items-center gap-2">
+                                            <Star className="h-4 w-4 fill-current text-primary" />
+                                            {averageRating}/5 ({reviewCount} avis)
+                                        </span>
+                                    )}
+                                    <span className="flex items-center gap-2"><ShoppingBag className="h-4 w-4 text-primary" /> Livraison à Abidjan</span>
                                 </div>
                             </div>
 
@@ -91,27 +76,49 @@ export default function Welcome({ auth }) {
                                     <div className="rounded-[1.5rem] bg-[linear-gradient(135deg,_rgba(206,170,104,0.15),_rgba(255,255,255,0.7))] p-4">
                                         <div className="flex items-center justify-between">
                                             <div>
-                                                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Collection</p>
-                                                <h2 className="mt-2 font-heading text-3xl text-[#2d1b12]">Luxe dur.</h2>
+                                                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">À découvrir</p>
+                                                <h2 className="mt-2 font-heading text-3xl text-[#2d1b12]">Collection beauté</h2>
                                             </div>
                                             <img src="/images/luxury-beautyshop-gold-emblem.png" alt="Logo Beauty Shop" className="h-14 w-14 rounded-full border border-primary/20 bg-white/90 object-cover" />
                                         </div>
 
                                         <div className="mt-6 rounded-[1.5rem] bg-white p-3 shadow-sm">
-                                            <div className="flex items-center justify-between">
-                                                <div>
-                                                    <p className="text-sm text-muted-foreground">Sérum éclat</p>
-                                                    <p className="mt-1 text-lg font-bold text-[#2d1b12]">Lumière Gold</p>
+                                            {featuredProducts[0] ? (
+                                                <>
+                                                    <Link
+                                                        href={route('products.show', featuredProducts[0].slug)}
+                                                        className="block"
+                                                    >
+                                                        {featuredProducts[0].image ? (
+                                                            <img
+                                                                src={`/storage/${featuredProducts[0].image}`}
+                                                                alt={featuredProducts[0].name}
+                                                                className="mt-4 h-48 w-full rounded-[1.25rem] object-cover"
+                                                            />
+                                                        ) : (
+                                                            <div className="mt-4 flex h-48 items-center justify-center rounded-[1.25rem] bg-[radial-gradient(circle_at_top,_rgba(199,157,73,0.35),_rgba(255,255,255,0.75)_65%)]">
+                                                                <Sparkles className="h-10 w-10 text-primary" aria-hidden="true" />
+                                                            </div>
+                                                        )}
+                                                        <p className="mt-4 text-lg font-bold text-[#2d1b12]">
+                                                            {featuredProducts[0].name}
+                                                        </p>
+                                                    </Link>
+                                                    <div className="mt-4 flex items-center justify-between gap-3">
+                                                        <p className="text-xl font-bold text-[#2d1b12]">
+                                                            {Number(featuredProducts[0].price).toLocaleString('fr-FR')} FCFA
+                                                        </p>
+                                                        <Button asChild size="sm" className="h-10 px-4">
+                                                            <Link href={route('products.show', featuredProducts[0].slug)}>Voir</Link>
+                                                        </Button>
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <div className="mt-4 flex h-64 flex-col items-center justify-center rounded-[1.25rem] bg-[radial-gradient(circle_at_top,_rgba(199,157,73,0.25),_rgba(255,255,255,0.75)_65%)] text-center">
+                                                    <Sparkles className="h-10 w-10 text-primary" aria-hidden="true" />
+                                                    <p className="mt-3 font-medium text-[#2d1b12]">Notre collection arrive bientôt</p>
                                                 </div>
-                                                <span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Premium</span>
-                                            </div>
-                                            <div className="mt-4 h-48 rounded-[1.25rem] bg-[radial-gradient(circle_at_top,_rgba(199,157,73,0.35),_rgba(255,255,255,0.75)_65%)]" />
-                                            <div className="mt-4 flex items-center justify-between">
-                                                <p className="text-2xl font-bold text-[#2d1b12]">15 000 FCFA</p>
-                                                <Button asChild size="sm" className="h-10 px-4">
-                                                    <Link href={route('products.index')}>Voir</Link>
-                                                </Button>
-                                            </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -127,19 +134,22 @@ export default function Welcome({ auth }) {
                             <h2 className="mt-3 font-heading text-3xl text-[#2d1b12] sm:text-4xl">Une routine pensée pour chaque besoin</h2>
                         </div>
 
-                        <div className="grid gap-5 md:grid-cols-3">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {categories.map((category) => (
-                                <article key={category.title} className="rounded-[1.5rem] border border-primary/10 bg-white/80 p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-                                    <div className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${category.accent}`}>
-                                        Signature
+                                <article key={category.id} className="rounded-[1.5rem] border border-primary/10 bg-white/80 p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg sm:p-6">
+                                    <div className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                                        Collection
                                     </div>
-                                    <h3 className="mt-4 text-2xl font-heading text-[#2d1b12]">{category.title}</h3>
-                                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{category.description}</p>
-                                    <Link href={route('products.index')} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                                    <h3 className="mt-4 text-xl font-heading text-[#2d1b12] sm:text-2xl">{category.name}</h3>
+                                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{category.description || 'Découvrez notre sélection beauté pour cette catégorie.'}</p>
+                                    <Link href={route('products.index', { category: category.id })} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">
                                         Explorer <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 </article>
                             ))}
+                            {categories.length === 0 && (
+                                <p className="text-center text-muted-foreground sm:col-span-2 lg:col-span-3">Les catégories seront bientôt disponibles.</p>
+                            )}
                         </div>
                     </div>
                 </section>
@@ -156,27 +166,33 @@ export default function Welcome({ auth }) {
                             </Link>
                         </div>
 
-                        <div className="grid gap-6 md:grid-cols-3">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {featuredProducts.map((product) => (
-                                <article key={product.name} className="overflow-hidden rounded-[1.6rem] border border-primary/10 bg-white shadow-sm transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg">
-                                    <div className="h-52 bg-[linear-gradient(135deg,_rgba(227,200,141,0.22),_rgba(255,255,255,0.8))] p-4">
-                                        <div className="flex h-full items-end justify-between rounded-[1.2rem] border border-white/60 bg-white/40 p-4">
-                                            <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-primary">{product.tag}</span>
-                                            <Heart className="h-5 w-5 text-primary" />
-                                        </div>
-                                    </div>
+                                <article key={product.id} className="overflow-hidden rounded-[1.6rem] border border-primary/10 bg-white shadow-sm transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg">
+                                    <Link href={route('products.show', product.slug)} className="block overflow-hidden">
+                                        {product.image ? (
+                                            <img src={`/storage/${product.image}`} alt={product.name} loading="lazy" className="h-52 w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
+                                        ) : (
+                                            <div className="flex h-52 items-center justify-center bg-[linear-gradient(135deg,_rgba(227,200,141,0.22),_rgba(255,255,255,0.8))]">
+                                                <Sparkles className="h-10 w-10 text-primary" aria-hidden="true" />
+                                            </div>
+                                        )}
+                                    </Link>
                                     <div className="p-5">
-                                        <h3 className="text-xl font-bold text-[#2d1b12]">{product.name}</h3>
-                                        <p className="mt-2 text-sm text-muted-foreground">Formule luxueuse à base d’ingrédients sensés et actifs ciblés.</p>
-                                        <div className="mt-4 flex items-center justify-between">
-                                            <span className="text-xl font-bold text-[#2d1b12]">{product.price}</span>
+                                        <h3 className="text-lg font-bold text-[#2d1b12] sm:text-xl">{product.name}</h3>
+                                        <p className="mt-2 line-clamp-2 min-h-10 text-sm text-muted-foreground">{product.description || 'Découvrez ce produit de notre sélection beauté.'}</p>
+                                        <div className="mt-4 flex items-center justify-between gap-3">
+                                            <span className="text-lg font-bold text-[#2d1b12] sm:text-xl">{Number(product.price).toLocaleString('fr-FR')} FCFA</span>
                                             <Button asChild variant="outline" className="h-10 px-4">
-                                                <Link href={route('products.index')}>Ajouter</Link>
+                                                <Link href={route('products.show', product.slug)}>Découvrir</Link>
                                             </Button>
                                         </div>
                                     </div>
                                 </article>
                             ))}
+                            {featuredProducts.length === 0 && (
+                                <p className="text-center text-muted-foreground sm:col-span-2 lg:col-span-3">Aucun produit n’est disponible pour le moment.</p>
+                            )}
                         </div>
                     </div>
                 </section>
@@ -205,40 +221,42 @@ export default function Welcome({ auth }) {
                     </div>
                 </section>
 
+                {reviews.length > 0 && (
                 <section className="bg-white px-4 py-16 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-7xl">
                         <div className="text-center">
                             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Avis clients</p>
-                            <h2 className="mt-3 font-heading text-3xl text-[#2d1b12] sm:text-4xl">Ils ont adopté le luxe Beauty Shop</h2>
+                            <h2 className="mt-3 font-heading text-3xl text-[#2d1b12] sm:text-4xl">Les avis de nos clients</h2>
                         </div>
 
                         <div className="mt-8 grid gap-5 md:grid-cols-3">
-                            {testimonials.map((testimonial) => (
-                                <article key={testimonial.author} className="rounded-[1.5rem] border border-primary/10 bg-[#fffaf3] p-6 shadow-sm">
+                            {reviews.map((review) => (
+                                <article key={review.id} className="rounded-[1.5rem] border border-primary/10 bg-[#fffaf3] p-6 shadow-sm">
                                     <div className="flex gap-1 text-primary">
-                                        {[...Array(5)].map((_, index) => <Star key={index} className="h-4 w-4 fill-current" />)}
+                                        {[...Array(5)].map((_, index) => <Star key={index} className={`h-4 w-4 ${index < review.rating ? 'fill-current' : 'text-primary/30'}`} />)}
                                     </div>
-                                    <p className="mt-4 text-base leading-7 text-[#2d1b12]">“{testimonial.quote}”</p>
-                                    <p className="mt-5 text-sm font-semibold text-muted-foreground">{testimonial.author}</p>
+                                    <p className="mt-4 text-base leading-7 text-[#2d1b12]">“{review.comment}”</p>
+                                    <p className="mt-5 text-sm font-semibold text-muted-foreground">{review.user?.name || 'Client Beauty Shop'} — {review.product?.name}</p>
                                 </article>
                             ))}
                         </div>
                     </div>
                 </section>
+                )}
 
                 <section className="px-4 pb-18 pt-16 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-5xl rounded-[2rem] bg-[linear-gradient(135deg,_rgba(191,146,73,1),_rgba(131,92,38,1))] p-8 text-center text-white shadow-[0_25px_70px_rgba(88,63,27,0.25)] sm:p-12">
                         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">Beauty Shop</p>
-                        <h2 className="mt-4 font-heading text-3xl sm:text-5xl">Votre ritual beauté commence ici</h2>
+                        <h2 className="mt-4 font-heading text-3xl sm:text-5xl">Votre rituel beauté commence ici</h2>
                         <p className="mx-auto mt-4 max-w-2xl text-base text-white/85 sm:text-lg">
-                            Offrez à votre routine l’éclat du luxe avec des soins haut de gamme, simples à commander et rapides à recevoir.
+                            Parcourez la collection et trouvez les essentiels qui accompagneront votre routine.
                         </p>
                         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
                             <Button asChild size="lg" variant="secondary" className="h-12 px-7 text-base font-semibold text-[#2d1b12] sm:h-14 sm:px-8">
                                 <Link href={route('products.index')}>Commander maintenant</Link>
                             </Button>
                             <Button asChild size="lg" variant="outline" className="h-12 border-white/60 bg-white/5 px-7 text-base font-semibold text-white hover:bg-white/10 sm:h-14 sm:px-8">
-                                <Link href={route('products.index', { sort: 'top-rated' })}>Découvrir les favoris</Link>
+                                <Link href={route('products.index')}>Voir toute la collection</Link>
                             </Button>
                         </div>
                     </div>
@@ -269,14 +287,13 @@ export default function Welcome({ auth }) {
                             <h3 className="font-semibold text-[#2d1b12]">Contact</h3>
                             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
                                 <li>Abidjan, Côte d’Ivoire</li>
-                                <li>support@beautyshop.ci</li>
-                                <li>Livraison express 24/48h</li>
+                                <li>Livraison disponible à Abidjan</li>
                             </ul>
                         </div>
                     </div>
 
                     <div className="mx-auto mt-8 max-w-7xl border-t border-primary/10 pt-6 text-center text-sm text-muted-foreground">
-                        © {new Date().getFullYear()} Beauty Shop — L’éclat du luxe à portée de main.
+                        © {new Date().getFullYear()} Beauty Shop — L’éclat au quotidien.
                     </div>
                 </footer>
             </main>

@@ -57,7 +57,7 @@ export default {
             },
             fontFamily: {
                 sans: ['Geist Variable', ...defaultTheme.fontFamily.sans],
-                heading: ['Playfair Display', 'serif'],
+                heading: ['var(--font-heading)'],
             },
         },
     },

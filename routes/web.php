@@ -25,7 +25,7 @@ use Inertia\Inertia;
 
 Route::get('/', [
     ProductController::class,
-    'index',
+    'home',
 ])->name('home');
 
 Route::get('/produits', [
