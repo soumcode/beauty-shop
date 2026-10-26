@@ -259,19 +259,25 @@ class CheckoutController extends Controller
             }
 
             if ($paymentMethod === 'online') {
-                $paymentDetails = app(GeniusPayService::class)->createPayment($order);
+                try {
+                    $paymentDetails = app(GeniusPayService::class)->createPayment($order);
 
-                Payment::create([
-                    'order_id' => $order->id,
-                    'transaction_id' => $paymentDetails['reference'],
-                    'amount' => (int) $paymentDetails['amount'],
-                    'currency' => $paymentDetails['currency'] ?? 'XOF',
-                    'status' => $paymentDetails['status'] ?? 'pending',
-                    'payment_url' => $paymentDetails['payment_url'] ?? $paymentDetails['checkout_url'] ?? null,
-                ]);
+                    Payment::create([
+                        'order_id' => $order->id,
+                        'transaction_id' => $paymentDetails['reference'],
+                        'amount' => (int) $paymentDetails['amount'],
+                        'currency' => $paymentDetails['currency'] ?? 'XOF',
+                        'status' => $paymentDetails['status'] ?? 'pending',
+                        'payment_url' => $paymentDetails['payment_url'] ?? $paymentDetails['checkout_url'] ?? null,
+                    ]);
 
-                return response('', 409)
-                    ->header('X-Inertia-Location', $paymentDetails['payment_url'] ?? $paymentDetails['checkout_url']);
+                    return response('', 409)
+                        ->header('X-Inertia-Location', $paymentDetails['payment_url'] ?? $paymentDetails['checkout_url']);
+                } catch (\Throwable $paymentException) {
+                    report($paymentException);
+                    $this->cancelUnpaidOrder($order);
+                    throw $paymentException;
+                }
             }
 
             // Send confirmation email for non-online or successful setup
