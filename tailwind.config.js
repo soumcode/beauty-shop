@@ -23,6 +23,10 @@ export default {
                     foreground: 'var(--primary-foreground)',
                 },
                 brand: {
+                    gold: 'var(--brand-gold)',
+                    soft: 'var(--brand-gold-soft)',
+                    dark: 'var(--brand-gold-dark)',
+                    blush: 'var(--brand-blush)',
                     coral: 'var(--brand-coral)',
                     peach: 'var(--brand-peach)',
                 },
@@ -52,7 +56,8 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Geist Variable', ...defaultTheme.fontFamily.sans],
+                heading: ['Playfair Display', 'serif'],
             },
         },
     },

@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Client\StoreAddressRequest;
+use App\Http\Requests\Client\UpdateAddressRequest;
 use App\Models\Address;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -27,45 +28,9 @@ class AddressController extends Controller
         return Inertia::render('Client/Addresses/Create');
     }
 
-    public function store(Request $request)
+    public function store(StoreAddressRequest $request)
     {
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
-
-            'city' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'commune' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'quartier' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'address' => [
-                'required',
-                'string',
-                'max:1000',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $user = auth()->user();
 
@@ -97,49 +62,13 @@ class AddressController extends Controller
         ]);
     }
 
-    public function update(Request $request, Address $address)
+    public function update(UpdateAddressRequest $request, Address $address)
     {
         $address = auth()->user()
             ->addresses()
             ->findOrFail($address->id);
 
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
-
-            'city' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'commune' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'quartier' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'address' => [
-                'required',
-                'string',
-                'max:1000',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $address->update($validated);
 

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreProductRequest;
+use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -113,56 +115,9 @@ class ProductController extends Controller
         );
     }
 
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        $validated = $request->validate([
-            'category_id' => [
-                'required',
-                'exists:categories,id',
-            ],
-
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'slug' => [
-                'required',
-                'string',
-                'max:255',
-                'unique:products,slug',
-            ],
-
-            'description' => [
-                'nullable',
-                'string',
-            ],
-
-            'price' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-
-            'stock' => [
-                'required',
-                'integer',
-                'min:0',
-            ],
-
-            'status' => [
-                'required',
-                'in:active,inactive',
-            ],
-
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpeg,png,jpg,webp',
-                'max:2048',
-            ],
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('image')) {
             $validated['image'] =
@@ -206,58 +161,10 @@ class ProductController extends Controller
     }
 
     public function update(
-        Request $request,
+        UpdateProductRequest $request,
         Product $product
     ) {
-        $validated = $request->validate([
-            'category_id' => [
-                'required',
-                'exists:categories,id',
-            ],
-
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'slug' => [
-                'required',
-                'string',
-                'max:255',
-                'unique:products,slug,'.
-                    $product->id,
-            ],
-
-            'description' => [
-                'nullable',
-                'string',
-            ],
-
-            'price' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-
-            'stock' => [
-                'required',
-                'integer',
-                'min:0',
-            ],
-
-            'status' => [
-                'required',
-                'in:active,inactive',
-            ],
-
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpeg,png,jpg,webp',
-                'max:2048',
-            ],
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('image')) {
 

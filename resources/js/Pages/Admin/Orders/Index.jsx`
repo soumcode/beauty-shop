@@ -1,0 +1,349 @@
+import { Link, useForm } from '@inertiajs/react'
+import AppLayout from '@/layouts/AppLayout'
+
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+
+export default function Index({
+    orders,
+    filters,
+    statusOptions,
+    availableDrivers,
+}) {
+    const {
+        data,
+        setData,
+        get,
+        processing,
+    } = useForm({
+        search: filters.search ?? '',
+        status: filters.status ?? '',
+        zone: filters.zone ?? '',
+    })
+
+    const {
+        data: assignmentData,
+        setData: setAssignmentData,
+        reset: resetAssignment,
+        post: assignOrders,
+        processing: assignmentProcessing,
+        errors: assignmentErrors,
+    } = useForm({
+        driver_id: '',
+        order_ids: [],
+    })
+
+    const submitSearch = (e) => {
+        e.preventDefault()
+
+        get(route('admin.orders.index'), {
+            preserveState: true,
+            replace: true,
+        })
+    }
+
+    const submitAssignment = (e) => {
+        e.preventDefault()
+
+        assignOrders(route('admin.orders.assign-driver-batch'), {
+            preserveScroll: true,
+            onSuccess: () => resetAssignment(),
+        })
+    }
+
+    const toggleOrderSelection = (orderId) => {
+        const selectedOrderIds = assignmentData.order_ids.includes(orderId)
+            ? assignmentData.order_ids.filter((id) => id !== orderId)
+            : [...assignmentData.order_ids, orderId]
+
+        setAssignmentData('order_ids', selectedOrderIds)
+    }
+
+    const getStatusVariant = (status) => {
+        if (status === 'delivered') {
+            return 'default'
+        }
+
+        if (status === 'cancelled') {
+            return 'destructive'
+        }
+
+        if (status === 'pending') {
+            return 'outline'
+        }
+
+        return 'secondary'
+    }
+
+    return (
+        <div className="p-4 sm:p-6">
+
+            <div className="mx-auto max-w-7xl">
+
+                <div className="mb-6">
+
+                    <h1 className="text-3xl font-bold">
+                        Commandes
+                    </h1>
+
+                    <p className="mt-2 text-muted-foreground">
+                        Gérez les commandes de votre boutique.
+                    </p>
+
+                </div>
+
+                <Card className="mb-6">
+
+                    <CardContent className="pt-6">
+
+                        <form
+                            onSubmit={submitSearch}
+                            className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+                        >
+
+                            <Input
+                                placeholder="Nom du client ou numéro..."
+                                value={data.search}
+                                onChange={(e) =>
+                                    setData(
+                                        'search',
+                                        e.target.value
+                                    )
+                                }
+                            />
+
+                            <Input
+                                placeholder="Commune ou quartier (ex. Adjamé)..."
+                                value={data.zone}
+                                onChange={(e) =>
+                                    setData(
+                                        'zone',
+                                        e.target.value
+                                    )
+                                }
+                            />
+
+                            <select
+                                value={data.status}
+                                onChange={(e) =>
+                                    setData(
+                                        'status',
+                                        e.target.value
+                                    )
+                                }
+                                className="h-10 rounded-md border bg-background px-3"
+                            >
+
+                                <option value="">
+                                    Tous les statuts
+                                </option>
+
+                                {Object.entries(
+                                    statusOptions
+                                ).map(
+                                    ([
+                                        value,
+                                        label,
+                                    ]) => (
+                                        <option
+                                            key={value}
+                                            value={value}
+                                        >
+                                            {label}
+                                        </option>
+                                    )
+                                )}
+
+                            </select>
+
+                            <Button
+                                type="submit"
+                                disabled={processing}
+                            >
+                                Rechercher
+                            </Button>
+
+                        </form>
+
+                    </CardContent>
+
+                </Card>
+
+                <div className="space-y-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 className="text-xl font-semibold">Liste des commandes</h2>
+
+                        {/* Batch Assignment Action */}
+                        <form
+                            onSubmit={submitAssignment}
+                            className="flex flex-col gap-3 rounded-lg border bg-muted/20 p-4 sm:flex-row sm:items-end"
+                        >
+                            <div className="flex-1">
+                                <label
+                                    htmlFor="batch-driver"
+                                    className="mb-2 block text-sm font-medium"
+                                >
+                                    Affecter les commandes sélectionnées
+                                </label>
+                                <select
+                                    id="batch-driver"
+                                    value={assignmentData.driver_id}
+                                    onChange={(e) =>
+                                        setAssignmentData(
+                                            'driver_id',
+                                            e.target.value
+                                        )
+                                    }
+                                    className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                                >
+                                    <option value="">
+                                        Choisir un livreur disponible
+                                    </option>
+                                    {availableDrivers.map((driver) => (
+                                        <option key={driver.id} value={driver.id}>
+                                            {driver.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                {assignmentErrors.driver_id && (
+                                    <p className="mt-1 text-xs text-destructive">
+                                        {assignmentErrors.driver_id}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Button
+                                    type="submit"
+                                    disabled={
+                                        assignmentProcessing ||
+                                        assignmentData.order_ids.length < 1 ||
+                                        !assignmentData.driver_id
+                                    }
+                                    className="whitespace-nowrap"
+                                >
+                                    Affecter {assignmentData.order_ids.length} cmd
+                                </Button>
+                                {assignmentErrors.order_ids && (
+                                    <p className="text-xs text-destructive">
+                                        {assignmentErrors.order_ids}
+                                    </p>
+                                )}
+                            </div>
+                        </form>
+                    </div>
+
+                    {orders.data.length > 0 ? (
+                        <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                            {orders.data.map((order) => (
+                                <Card key={order.id} className="overflow-hidden">
+                                    <CardContent className="p-4">
+                                        <div className="flex items-start justify-between mb-4">
+                                            <div className="flex items-center gap-3">
+                                                <input
+                                                    type="checkbox"
+                                                    className="h-5 w-5 rounded border-primary"
+                                                    aria-label={`Sélectionner la commande ${order.id}`}
+                                                    checked={assignmentData.order_ids.includes(order.id)}
+                                                    disabled={order.status !== 'ready'}
+                                                    onChange={() =>
+                                                        toggleOrderSelection(order.id)
+                                                    }
+                                                />
+                                                <div>
+                                                    <p className="font-bold">#{order.id}</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {new Date(order.created_at).toLocaleDateString('fr-FR')}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <Badge variant={getStatusVariant(order.status)} className="text-[10px] px-1">
+                                                {statusOptions[order.status]}
+                                            </Badge>
+                                        </div>
+
+                                        <div className="space-y-3 text-sm">
+                                            <div className="flex justify-between">
+                                                <span className="text-muted-foreground">Client:</span>
+                                                <span className="font-medium text-right">
+                                                    {order.user?.name}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-muted-foreground">Zone:</span>
+                                                <span className="font-medium text-right">
+                                                    {order.delivery_commune ?? order.delivery_city ?? 'Inconnue'}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between border-t pt-2">
+                                                <span className="font-semibold">Total:</span>
+                                                <span className="font-extrabold text-primary">
+                                                    {Number(order.total).toLocaleString('fr-FR')} FCFA
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-4">
+                                            <Button
+                                                variant="outline"
+                                                asChild
+                                                className="w-full"
+                                            >
+                                                <Link href={route('admin.orders.show', order.id)}>
+                                                    Voir les détails
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    ) : (
+                        <Card>
+                            <CardContent className="p-8 text-center text-muted-foreground">
+                                Aucune commande trouvée.
+                            </CardContent>
+                        </Card>
+                    )}
+                </div>
+
+                {/* Pagination */}
+
+                {orders.links?.length > 0 && (
+                    <div className="mt-8 flex flex-wrap justify-center gap-2">
+                        {orders.links.map((link, index) => (
+                            <Link
+                                key={index}
+                                href={link.url ?? '#'}
+                                className={`rounded-md border px-3 py-2 text-sm transition-colors ${
+                                    !link.url
+                                        ? 'pointer-events-none opacity-50'
+                                        : 'hover:bg-muted'
+                                }`}
+                                dangerouslySetInnerHTML={{
+                                    __html: link.label,
+                                }}
+                            />
+                        ))}
+                    </div>
+                )}
+
+            </div>
+
+        </div>
+    )
+}
+
+Index.layout = (page) => (
+    <AppLayout>
+        {page}
+    </AppLayout>
+)

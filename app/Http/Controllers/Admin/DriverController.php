@@ -3,15 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreDriverRequest;
+use App\Http\Requests\Admin\UpdateDriverRequest;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class DriverController extends Controller
 {
-    
     public function index()
     {
         $drivers = User::where(
@@ -38,7 +37,6 @@ class DriverController extends Controller
         );
     }
 
-    
     public function create()
     {
         return Inertia::render(
@@ -46,49 +44,17 @@ class DriverController extends Controller
         );
     }
 
-    
-    public function store(Request $request)
+    public function store(StoreDriverRequest $request)
     {
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users,email',
-            ],
-
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-        ]);
+        $validated = $request->validated();
 
         User::create([
             'name' => $validated['name'],
-
             'email' => $validated['email'],
-
             'phone' => $validated['phone'],
-
             'password' => Hash::make(
                 $validated['password']
             ),
-
-            
             'role' => 'livreur',
         ]);
 
@@ -100,7 +66,6 @@ class DriverController extends Controller
             );
     }
 
-    
     public function edit(User $driver)
     {
         abort_unless(
@@ -116,9 +81,8 @@ class DriverController extends Controller
         );
     }
 
-    
     public function update(
-        Request $request,
+        UpdateDriverRequest $request,
         User $driver
     ) {
         abort_unless(
@@ -126,36 +90,7 @@ class DriverController extends Controller
             404
         );
 
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique(
-                    'users',
-                    'email'
-                )->ignore($driver->id),
-            ],
-
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
-
-            'password' => [
-                'nullable',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $driver->update([
             'name' => $validated['name'],

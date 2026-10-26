@@ -48,7 +48,7 @@ export default function PublicLayout({ children }) {
 
     return (
         <div className="min-h-screen bg-background">
-            <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
+            <header className="sticky top-0 z-50 border-b border-primary/10 bg-white/80 backdrop-blur-xl">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
                     <Link
@@ -56,8 +56,12 @@ export default function PublicLayout({ children }) {
                         className="flex items-center gap-2 text-xl font-bold"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        <ShoppingBag className="h-6 w-6" aria-hidden="true" />
-                        <span>Beauty Shop</span>
+                        <img
+                            src="/images/luxury-beautyshop-gold-emblem.png"
+                            alt="Emblème Beauty Shop"
+                            className="h-9 w-9 rounded-full border border-primary/30 bg-white/60 object-cover shadow-sm"
+                        />
+                        <span className="font-heading tracking-wide text-[#2d1b12]">Beauty Shop</span>
                     </Link>
 
                     <nav className="hidden items-center gap-6 md:flex">

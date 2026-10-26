@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AssignDriverBatchRequest;
+use App\Http\Requests\Admin\UpdateOrderRequest;
+use App\Mail\OrderStatusUpdatedMail;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\User;
-use App\Mail\OrderStatusUpdatedMail;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -81,17 +82,11 @@ class OrderController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, Order $order)
+    public function updateStatus(UpdateOrderRequest $request, Order $order)
     {
         $this->authorize('updateStatus', $order);
 
-        $validated = $request->validate([
-            'status' => [
-                'required',
-                'string',
-                Rule::in(array_keys($this->statusOptions())),
-            ],
-        ]);
+        $validated = $request->validated();
 
         $newStatus = $validated['status'];
 
@@ -143,18 +138,12 @@ class OrderController extends Controller
     }
 
     public function assignDriver(
-        Request $request,
+        UpdateOrderRequest $request,
         Order $order
     ) {
         $this->authorize('assignDriver', $order);
 
-        $validated = $request->validate([
-            'driver_id' => [
-                'required',
-                'integer',
-                'exists:users,id',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $this->assignOrdersToDriver(
             [$order->id],
@@ -168,26 +157,9 @@ class OrderController extends Controller
         );
     }
 
-    public function assignDriverBatch(Request $request)
+    public function assignDriverBatch(AssignDriverBatchRequest $request)
     {
-        $validated = $request->validate([
-            'driver_id' => [
-                'required',
-                'integer',
-                'exists:users,id',
-            ],
-            'order_ids' => [
-                'required',
-                'array',
-                'min:2',
-            ],
-            'order_ids.*' => [
-                'required',
-                'integer',
-                'distinct',
-                'exists:orders,id',
-            ],
-        ]);
+        $validated = $request->validated();
 
         $this->assignOrdersToDriver(
             $validated['order_ids'],

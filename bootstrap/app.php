@@ -1,13 +1,16 @@
 <?php
 
+use App\Http\Controllers\ErrorController;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LivreurMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->alias([
@@ -33,8 +37,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(
             except: [
-                '/',
-                'webhook/geniuspay',
                 'webhooks/geniuspay',
             ]
         );
@@ -44,19 +46,22 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->respond(function (Request $request, Throwable $e) {
+        $exceptions->respond(function (
+            Response $response,
+            Throwable $e,
+            Request $request
+        ) {
             if ($request->expectsJson()) {
-                return null;
+                return $response;
             }
 
-            $code = match (true) {
-                $e instanceof \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException => '403',
-                $e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException => '404',
-                $e instanceof \Illuminate\Session\TokenMismatchException => '419',
-                default => '500',
-            };
+            $code = (string) $response->getStatusCode();
 
-            return app(\App\Http\Controllers\ErrorController::class)->show($request, $code);
+            if (! in_array($code, ['403', '404', '419', '500'], true)) {
+                return $response;
+            }
+
+            return app(ErrorController::class)->show($request, $code);
         });
     })
     ->create();

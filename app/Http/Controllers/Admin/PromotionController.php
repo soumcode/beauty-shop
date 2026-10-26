@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StorePromotionRequest;
+use App\Http\Requests\Admin\UpdatePromotionRequest;
 use App\Models\Promotion;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class PromotionController extends Controller
@@ -52,65 +53,9 @@ class PromotionController extends Controller
         return Inertia::render('Admin/Promotions/Create');
     }
 
-    public function store(Request $request)
+    public function store(StorePromotionRequest $request)
     {
-        $validated = $request->validate([
-            'code' => [
-                'required',
-                'string',
-                'max:50',
-                'alpha_dash',
-                'unique:promotions,code',
-            ],
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'description' => [
-                'nullable',
-                'string',
-            ],
-            'type' => [
-                'required',
-                Rule::in([
-                    'percentage',
-                    'fixed',
-                ]),
-            ],
-            'value' => [
-                'required',
-                'numeric',
-                'min:0.01',
-            ],
-            'min_order_amount' => [
-                'nullable',
-                'numeric',
-                'min:0',
-            ],
-            'max_discount' => [
-                'nullable',
-                'numeric',
-                'min:0',
-            ],
-            'usage_limit' => [
-                'nullable',
-                'integer',
-                'min:1',
-            ],
-            'starts_at' => [
-                'nullable',
-                'date',
-            ],
-            'ends_at' => [
-                'nullable',
-                'date',
-                'after_or_equal:starts_at',
-            ],
-            'is_active' => [
-                'boolean',
-            ],
-        ]);
+        $validated = $request->validated();
 
         if (
             $validated['type'] === 'percentage'
@@ -148,67 +93,10 @@ class PromotionController extends Controller
     }
 
     public function update(
-        Request $request,
+        UpdatePromotionRequest $request,
         Promotion $promotion
     ) {
-        $validated = $request->validate([
-            'code' => [
-                'required',
-                'string',
-                'max:50',
-                'alpha_dash',
-                Rule::unique('promotions', 'code')
-                    ->ignore($promotion->id),
-            ],
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'description' => [
-                'nullable',
-                'string',
-            ],
-            'type' => [
-                'required',
-                Rule::in([
-                    'percentage',
-                    'fixed',
-                ]),
-            ],
-            'value' => [
-                'required',
-                'numeric',
-                'min:0.01',
-            ],
-            'min_order_amount' => [
-                'nullable',
-                'numeric',
-                'min:0',
-            ],
-            'max_discount' => [
-                'nullable',
-                'numeric',
-                'min:0',
-            ],
-            'usage_limit' => [
-                'nullable',
-                'integer',
-                'min:1',
-            ],
-            'starts_at' => [
-                'nullable',
-                'date',
-            ],
-            'ends_at' => [
-                'nullable',
-                'date',
-                'after_or_equal:starts_at',
-            ],
-            'is_active' => [
-                'boolean',
-            ],
-        ]);
+        $validated = $request->validated();
 
         if (
             $validated['type'] === 'percentage'
