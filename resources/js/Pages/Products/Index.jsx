@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react'
+import { Head, Link, router, usePage } from '@inertiajs/react'
 import { Heart, Sparkles, Search } from 'lucide-react'
 
 import PublicLayout from '@/layouts/PublicLayout'
@@ -68,6 +68,13 @@ export default function Index({
     }
 
     return (
+        <>
+        <Head
+            title="Nos produits - Beauty Shop"
+            meta={{
+                description: 'Parcourez les soins et produits de beauté Beauty Shop, sélectionnés pour votre routine à Abidjan.',
+            }}
+        />
         <main className="min-h-screen bg-muted/30">
 
             {/* Page Header */}
@@ -100,7 +107,9 @@ export default function Index({
                         >
                             <div className="relative flex-1">
                                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                <label htmlFor="product-search" className="sr-only">Rechercher un produit</label>
                                 <Input
+                                    id="product-search"
                                     name="search"
                                     placeholder="Rechercher un produit d'exception..."
                                     defaultValue={
@@ -110,7 +119,9 @@ export default function Index({
                                 />
                             </div>
 
+                            <label htmlFor="product-category" className="sr-only">Filtrer par catégorie</label>
                             <select
+                                id="product-category"
                                 name="category"
                                 defaultValue={
                                     filters.category ?? ''
@@ -133,7 +144,7 @@ export default function Index({
                                 )}
                             </select>
 
-                            <Button type="submit" className="px-8 font-semibold shadow-sm shadow-primary/20 transition-all hover:shadow-md">
+                            <Button type="submit" className="min-h-11 px-8 font-semibold shadow-sm shadow-primary/20 transition-all hover:shadow-md">
                                 Rechercher
                             </Button>
                         </form>
@@ -141,6 +152,9 @@ export default function Index({
                 </Card>
 
                 {/* Products Grid */}
+                <p className="sr-only" aria-live="polite">
+                    {products.total} produit{products.total === 1 ? '' : 's'} trouvé{products.total === 1 ? '' : 's'}.
+                </p>
                 {products.data.length > 0 ? (
                     <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                         {products.data.map(
@@ -154,6 +168,10 @@ export default function Index({
                                             <img
                                                 src={`/storage/${product.image}`}
                                                 alt={product.name}
+                                                width="600"
+                                                height="600"
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             />
                                         ) : (
@@ -167,7 +185,7 @@ export default function Index({
                                                 type="button"
                                                 variant="secondary"
                                                 size="icon"
-                                                className="absolute right-2 top-2 h-8 w-8 rounded-full shadow-md backdrop-blur-sm bg-white/80 dark:bg-zinc-900/80 transition-all hover:scale-110"
+                                                className="absolute right-2 top-2 h-11 w-11 rounded-full shadow-md backdrop-blur-sm bg-white/80 dark:bg-zinc-900/80 transition-all hover:scale-110"
                                                 onClick={() =>
                                                     toggleFavorite(
                                                         product
@@ -268,28 +286,38 @@ export default function Index({
                 )}
 
                 {/* Pagination */}
-                <div className="mt-12 flex flex-wrap justify-center gap-2">
+                <nav aria-label="Pagination des produits" className="mt-12 flex flex-wrap justify-center gap-2">
                     {products.links.map(
                         (link, index) => (
-                            <Link
-                                key={index}
-                                href={
-                                    link.url ?? '#'
-                                }
-                                className={`rounded-md border px-4 py-2 text-sm transition-all ${
-                                    !link.url
-                                        ? 'pointer-events-none opacity-50 bg-muted'
-                                        : 'hover:bg-primary/10 hover:border-primary/50 hover:text-primary'
-                                }`}
-                                dangerouslySetInnerHTML={{
-                                    __html: link.label,
-                                }}
-                            />
+                            link.url ? (
+                                <Link
+                                    key={index}
+                                    href={link.url}
+                                    aria-label={link.label.includes('Previous') ? 'Page précédente' : link.label.includes('Next') ? 'Page suivante' : `Page ${link.label}`}
+                                    aria-current={link.active ? 'page' : undefined}
+                                    className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-4 py-2 text-sm transition-all ${
+                                        link.active
+                                            ? 'border-primary bg-primary/10 font-semibold text-foreground'
+                                            : 'hover:border-primary/50 hover:bg-primary/10 hover:text-primary'
+                                    }`}
+                                >
+                                    {link.label.replace(/<[^>]*>/g, '').replace('&laquo;', '‹').replace('&raquo;', '›')}
+                                </Link>
+                            ) : (
+                                <span
+                                    key={index}
+                                    aria-disabled="true"
+                                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border bg-muted px-4 py-2 text-sm opacity-50"
+                                >
+                                    {link.label.replace(/<[^>]*>/g, '').replace('&laquo;', '‹').replace('&raquo;', '›')}
+                                </span>
+                            )
                         )
                     )}
-                </div>
+                </nav>
             </div>
         </main>
+        </>
     )
 }
 

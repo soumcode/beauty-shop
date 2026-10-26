@@ -176,54 +176,55 @@ export default function Show({
         rating,
         interactive = false
     ) => {
-        return (
-            <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map(
-                    (star) => (
+        if (interactive) {
+            return (
+                <div
+                    className="flex items-center gap-1"
+                    role="group"
+                    aria-label="Choisir une note sur cinq étoiles"
+                    aria-describedby={reviewForm.errors.rating ? 'review-rating-error' : undefined}
+                >
+                    {[1, 2, 3, 4, 5].map((star) => (
                         <button
                             key={star}
-                            type={
-                                interactive
-                                    ? 'button'
-                                    : undefined
-                            }
-                            disabled={
-                                !interactive
-                            }
-                            onClick={
-                                interactive
-                                    ? () =>
-                                          handleRatingClick(
-                                              star
-                                          )
-                                    : undefined
-                            }
-                            className={
-                                interactive
-                                    ? 'rounded-sm transition hover:scale-110'
-                                    : 'cursor-default'
-                            }
-                            aria-label={
-                                interactive
-                                    ? `${star} étoile${
-                                          star > 1
-                                              ? 's'
-                                              : ''
-                                      }`
-                                    : undefined
-                            }
+                            type="button"
+                            onClick={() => handleRatingClick(star)}
+                            aria-pressed={Number(rating) === star}
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-sm transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
                         >
                             <Star
                                 className={`h-5 w-5 ${
-                                    star <=
-                                    Number(rating)
+                                    star <= Number(rating)
                                         ? 'fill-current text-yellow-400'
                                         : 'text-muted-foreground'
                                 }`}
+                                aria-hidden="true"
                             />
                         </button>
-                    )
-                )}
+                    ))}
+                </div>
+            )
+        }
+
+        return (
+            <div
+                className="flex items-center gap-1"
+                role="img"
+                aria-label={`Note : ${Number(rating) || 0} sur 5`}
+            >
+                <span aria-hidden="true" className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                            key={star}
+                            className={`h-5 w-5 ${
+                                star <= Number(rating)
+                                    ? 'fill-current text-yellow-400'
+                                    : 'text-muted-foreground'
+                            }`}
+                        />
+                    ))}
+                </span>
             </div>
         )
     }
@@ -270,6 +271,9 @@ export default function Show({
                                         alt={
                                             product.name
                                         }
+                                        width="900"
+                                        height="900"
+                                        fetchPriority="high"
                                         className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                                     />
                                 ) : (
@@ -450,10 +454,10 @@ export default function Show({
                                             className="space-y-6"
                                         >
 
-                                            <div className="space-y-3">
-                                                <p className="mb-2 text-sm font-medium">
+                                            <fieldset className="space-y-3">
+                                                <legend className="mb-2 text-sm font-medium">
                                                     Votre note
-                                                </p>
+                                                </legend>
 
                                                 {renderStars(
                                                     selectedRating,
@@ -461,7 +465,7 @@ export default function Show({
                                                 )}
 
                                                 {reviewForm.errors.rating && (
-                                                    <p className="mt-2 text-sm text-destructive">
+                                                    <p id="review-rating-error" role="alert" className="mt-2 text-sm text-destructive">
                                                         {
                                                             reviewForm
                                                                 .errors
@@ -469,7 +473,7 @@ export default function Show({
                                                         }
                                                     </p>
                                                 )}
-                                            </div>
+                                            </fieldset>
 
                                             <div className="space-y-3">
                                                 <label
@@ -498,13 +502,15 @@ export default function Show({
                                                     }
                                                     placeholder="Partagez votre expérience avec ce produit..."
                                                     rows={4}
+                                                    aria-invalid={Boolean(reviewForm.errors.comment)}
+                                                    aria-describedby={reviewForm.errors.comment ? 'review-comment-error' : undefined}
                                                     className="bg-background"
                                                 />
 
                                                 {reviewForm
                                                     .errors
                                                     .comment && (
-                                                    <p className="mt-2 text-sm text-destructive">
+                                                    <p id="review-comment-error" role="alert" className="mt-2 text-sm text-destructive">
                                                         {
                                                             reviewForm
                                                                 .errors
@@ -521,7 +527,7 @@ export default function Show({
                                                     selectedRating ===
                                                         0
                                                 }
-                                                className="px-8 font-bold"
+                                                className="min-h-11 px-8 font-bold"
                                                 >
                                                 {reviewForm.processing
                                                     ? 'Publication...'
@@ -552,13 +558,12 @@ export default function Show({
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                size="sm"
                                                 onClick={() =>
                                                     deleteReview(
                                                         userReview.id
                                                     )
                                                 }
-                                                className="rounded-lg"
+                                                className="min-h-11 rounded-lg"
                                                 >
                                                 <Trash2 className="h-4 w-4 mr-2 text-destructive" />
                                                 Supprimer
@@ -586,9 +591,7 @@ export default function Show({
                                         </h3>
 
                                         <p className="mt-2 text-muted-foreground">
-                                            Soyez le premier à
-                                            doner votre avis
-                                            sur ce produit.
+                                            Soyez la première personne à donner votre avis sur ce produit.
                                         </p>
                                     </div>
                                 ) : (

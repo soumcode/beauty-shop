@@ -48,6 +48,12 @@ export default function PublicLayout({ children }) {
 
     return (
         <div className="min-h-screen bg-background">
+            <a
+                href="#main-content"
+                className="sr-only z-[60] rounded-md bg-background px-4 py-3 font-medium text-foreground shadow-lg focus:fixed focus:left-4 focus:top-4 focus:not-sr-only"
+            >
+                Aller au contenu principal
+            </a>
             <header className="sticky top-0 z-50 border-b border-primary/10 bg-white/80 backdrop-blur-xl">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
@@ -64,7 +70,7 @@ export default function PublicLayout({ children }) {
                         <span className="font-heading tracking-wide text-[#2d1b12]">Beauty Shop</span>
                     </Link>
 
-                    <nav className="hidden items-center gap-6 md:flex">
+                    <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
                         <Link
                             href={route('home')}
                             className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
@@ -138,15 +144,18 @@ export default function PublicLayout({ children }) {
 
                     <button
                         type="button"
-                        className="rounded-md p-2 md:hidden"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:hidden"
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                        aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                        aria-expanded={mobileMenuOpen}
+                        aria-controls="mobile-navigation"
                     >
                         {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                     </button>
                 </div>
 
                 {mobileMenuOpen && (
-                    <div className="border-t bg-background md:hidden">
+                    <nav id="mobile-navigation" aria-label="Navigation mobile" className="border-t bg-background md:hidden">
                         <div className="space-y-1 px-4 py-4">
                             <Link
                                 href={route('home')}
@@ -224,12 +233,14 @@ export default function PublicLayout({ children }) {
                                 </>
                             )}
                         </div>
-                    </div>
+                    </nav>
                 )}
             </header>
-            <main className="pb-20 md:pb-0">{children}</main>
+            <div id="main-content" tabIndex="-1" className="pb-20 outline-none md:pb-0">
+                {children}
+            </div>
 
-            <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 p-2 backdrop-blur md:hidden">
+            <nav aria-label="Navigation principale mobile" className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 p-2 backdrop-blur md:hidden">
                 <div className="mx-auto grid max-w-md grid-cols-4 gap-2">
                     <Link href={route('home')} className="flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
                         <Home className="h-4 w-4" />
