@@ -15,7 +15,7 @@ import {
     Sparkles,
 } from 'lucide-react'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import PublicLayout from '@/layouts/PublicLayout'
 
@@ -44,7 +44,8 @@ export default function Show({
     const { auth } = usePage().props
     const user = auth?.user
 
-    const { addToCart } = useCart()
+    const { addToCart, cartItems } = useCart()
+    const [cartMessage, setCartMessage] = useState('')
 
     const [favorite, setFavorite] = useState(
         isFavorite
@@ -60,13 +61,38 @@ export default function Show({
 
     const isAvailable = product.stock > 0
 
+    useEffect(() => {
+        if (!cartMessage) {
+            return
+        }
+
+        const timeoutId = window.setTimeout(() => {
+            setCartMessage('')
+        }, 4000)
+
+        return () => window.clearTimeout(timeoutId)
+    }, [cartMessage])
+
     const reviewForm = useForm({
         rating: 0,
         comment: '',
     })
 
     const handleAddToCart = () => {
-        addToCart(product)
+        const existingItem = cartItems.find(
+            (item) => Number(item.id) === Number(product.id)
+        )
+
+        if (existingItem && existingItem.quantity >= Number(product.stock)) {
+            setCartMessage('La quantité maximale disponible est déjà dans votre panier.')
+            return
+        }
+
+        if (addToCart(product)) {
+            setCartMessage(`${product.name} a été ajouté à votre panier.`)
+        } else {
+            setCartMessage('Ce produit est actuellement indisponible.')
+        }
     }
 
     const toggleFavorite = () => {
@@ -412,6 +438,21 @@ export default function Show({
                                         'Produit indisponible'
                                     )}
                                 </Button>
+                                {cartMessage && (
+                                    <div
+                                        role="status"
+                                        aria-live="polite"
+                                        className="mt-4 flex flex-col gap-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                        <span>{cartMessage}</span>
+                                        <Link
+                                            href={route('cart.index')}
+                                            className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+                                        >
+                                            Voir mon panier
+                                        </Link>
+                                    </div>
+                                )}
                             </CardContent>
                         </div>
                     </article>
