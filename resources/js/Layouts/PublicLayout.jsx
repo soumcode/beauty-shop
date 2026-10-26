@@ -278,6 +278,25 @@ export default function PublicLayout({ children }) {
                     </Link>
                 </div>
             </nav>
+            <footer className="border-t bg-muted/20 px-4 py-6 pb-24 md:pb-6">
+                <nav aria-label="Informations légales" className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
+                    <Link href={route('contact')} className="min-h-11 inline-flex items-center hover:text-foreground">
+                        Contact
+                    </Link>
+                    <Link href={route('legal.show', 'cgv')} className="min-h-11 inline-flex items-center hover:text-foreground">
+                        CGV
+                    </Link>
+                    <Link href={route('legal.show', 'mentions-legales')} className="min-h-11 inline-flex items-center hover:text-foreground">
+                        Mentions légales
+                    </Link>
+                    <Link href={route('legal.show', 'confidentialite')} className="min-h-11 inline-flex items-center hover:text-foreground">
+                        Confidentialité
+                    </Link>
+                    <Link href={route('legal.show', 'livraison-retours')} className="min-h-11 inline-flex items-center hover:text-foreground">
+                        Livraison et retours
+                    </Link>
+                </nav>
+            </footer>
         </div>
     )
 }

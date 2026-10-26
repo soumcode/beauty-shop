@@ -17,6 +17,7 @@ use App\Http\Controllers\Client\ProfileController as ClientProfileController;
 use App\Http\Controllers\Client\PromotionController as ClientPromotionController;
 use App\Http\Controllers\Client\ReviewController;
 use App\Http\Controllers\GeniusPayWebhookController;
+use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\Livreur\DashboardController as LivreurDashboardController;
 use App\Http\Controllers\Livreur\DeliveryController;
 use App\Http\Controllers\ProductController;
@@ -52,6 +53,10 @@ Route::get('/contact', function () {
             : null,
     ]);
 })->name('contact');
+
+Route::get('/informations-legales/{slug}', LegalPageController::class)
+    ->whereIn('slug', ['cgv', 'mentions-legales', 'confidentialite', 'livraison-retours'])
+    ->name('legal.show');
 
 Route::post(
     '/webhooks/geniuspay',
