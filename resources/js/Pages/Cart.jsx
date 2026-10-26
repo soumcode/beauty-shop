@@ -6,6 +6,8 @@ import {
     Minus,
     Plus,
     Trash2,
+    ShoppingBag,
+    ArrowLeft,
 } from 'lucide-react'
 
 import {
@@ -34,97 +36,73 @@ export default function Cart() {
     if (cartItems.length === 0) {
         return (
             <div className="min-h-screen bg-muted/30 p-6">
-
                 <div className="mx-auto max-w-4xl">
-
-                    <Card>
-
-                        <CardContent className="py-16 text-center">
-
-                            <h1 className="text-2xl font-bold">
+                    <Card className="border-primary/10">
+                        <CardContent className="py-20 text-center">
+                            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                <ShoppingBag className="h-10 w-10" />
+                            </div>
+                            <h1 className="text-3xl font-bold">
                                 Votre panier est vide
                             </h1>
-
-                            <p className="mt-2 text-muted-foreground">
-                                Ajoutez des produits pour
-                                commencer vos achats.
+                            <p className="mt-3 text-lg text-muted-foreground max-w-md mx-auto">
+                                Votre sélection d'exception attend d'être découverte.
                             </p>
-
                             <Button
                                 asChild
-                                className="mt-6"
+                                className="mt-8 h-12 px-8 text-lg font-semibold shadow-lg shadow-primary/20"
                             >
                                 <Link
                                     href={route(
                                         'products.index'
                                     )}
                                 >
-                                    Voir les produits
+                                    Explorer la collection
                                 </Link>
                             </Button>
-
                         </CardContent>
-
                     </Card>
-
                 </div>
-
             </div>
         )
     }
 
     return (
         <div className="min-h-screen bg-muted/30 p-6">
-
             <div className="mx-auto max-w-6xl">
-
                 {/* En-tête */}
-
-                <div className="mb-8">
-
-                    <h1 className="text-3xl font-bold">
-                        Mon panier
+                <div className="mb-10">
+                    <div className="flex items-center gap-3 mb-2">
+                        <Button variant="ghost" size="sm" asChild className="px-0 hover:bg-transparent text-muted-foreground hover:text-primary transition-colors">
+                            <Link href={route('products.index')} className="flex items-center gap-2">
+                                <ArrowLeft className="h-4 w-4" />
+                                Retour aux produits
+                            </Link>
+                        </Button>
+                    </div>
+                    <h1 className="text-4xl font-extrabold tracking-tight">
+                        Mon <span className="text-primary">Panier</span>
                     </h1>
-
-                    <p className="mt-2 text-muted-foreground">
-                        Vérifiez vos produits avant de
-                        passer votre commande.
+                    <p className="mt-2 text-lg text-muted-foreground">
+                        Vérifiez vos produits avant de finaliser votre commande.
                     </p>
-
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-3">
-
+                <div className="grid gap-8 lg:grid-cols-3">
                     {/* Produits */}
-
-                    <div className="space-y-4 lg:col-span-2">
-
+                    <div className="space-y-6 lg:col-span-2">
                         {cartItems.map((item) => {
-                            const stock =
-                                Number(item.stock) || 0
-
-                            const quantity =
-                                Number(
-                                    item.quantity
-                                ) || 0
-
-                            const isAtStockLimit =
-                                quantity >= stock
-
-                            const isOutOfStock =
-                                stock <= 0
+                            const stock = Number(item.stock) || 0
+                            const quantity = Number(item.quantity) || 0
+                            const isAtStockLimit = quantity >= stock
+                            const isOutOfStock = stock <= 0
 
                             return (
-                                <Card key={item.id}>
-
-                                    <CardContent className="p-4">
-
-                                        <div className="flex flex-col gap-4 sm:flex-row">
-
+                                <Card key={item.id} className="overflow-hidden border-primary/10 transition-all hover:shadow-md">
+                                    <CardContent className="p-5">
+                                        <div className="flex flex-col gap-6 sm:flex-row">
                                             {/* Image */}
-
-                                            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md bg-muted">
-
+                                            <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl bg-muted shadow-inner">
                                                 {item.image ? (
                                                     <img
                                                         src={`/storage/${item.image}`}
@@ -136,272 +114,145 @@ export default function Cart() {
                                                         Pas d'image
                                                     </div>
                                                 )}
-
                                             </div>
 
                                             {/* Informations */}
-
                                             <div className="flex flex-1 flex-col justify-between">
+                                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                                    <div>
+                                                        <h2 className="text-xl font-bold leading-tight">{item.name}</h2>
+                                                        <p className="mt-1 text-lg font-semibold text-primary">
+                                                            {Number(item.price).toLocaleString('fr-FR')} FCFA
+                                                        </p>
+                                                    </div>
+                                                    <p className="text-xl font-extrabold">
+                                                        {(Number(item.price) * quantity).toLocaleString('fr-FR')} FCFA
+                                                    </p>
+                                                </div>
 
-                                                <div>
-
-                                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-
-                                                        <div>
-                                                            <h2 className="font-semibold">
-                                                                {item.name}
-                                                            </h2>
-
-                                                            <p className="mt-1 text-sm text-muted-foreground">
-                                                                {Number(
-                                                                    item.price
-                                                                ).toLocaleString(
-                                                                    'fr-FR'
-                                                                )}{' '}
-                                                                FCFA
+                                                {/* Stock & Quantité */}
+                                                <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                                                    <div className="flex items-center gap-3">
+                                                        {isOutOfStock ? (
+                                                            <Badge variant="destructive">Rupture de stock</Badge>
+                                                        ) : isAtStockLimit ? (
+                                                            <Badge variant="secondary">Stock maximum atteint</Badge>
+                                                        ) : (
+                                                            <p className="text-sm text-muted-foreground">
+                                                                Stock disponible : {stock}
                                                             </p>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="flex items-center rounded-lg border bg-background p-1">
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-8 w-8"
+                                                                onClick={() => decreaseQuantity(item.id)}
+                                                            >
+                                                                <Minus className="h-3 w-3" />
+                                                            </Button>
+                                                            <span className="w-10 text-center font-bold text-sm">
+                                                                {quantity}
+                                                            </span>
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-8 w-8"
+                                                                onClick={() => increaseQuantity(item.id)}
+                                                                disabled={isAtStockLimit || isOutOfStock}
+                                                            >
+                                                                <Plus className="h-3 w-3" />
+                                                            </Button>
                                                         </div>
-
-                                                        <p className="font-bold">
-
-                                                            {(
-                                                                Number(
-                                                                    item.price
-                                                                ) *
-                                                                quantity
-                                                            ).toLocaleString(
-                                                                'fr-FR'
-                                                            )}{' '}
-                                                            FCFA
-
-                                                        </p>
-
-                                                    </div>
-
-                                                </div>
-
-                                                {/* Stock */}
-
-                                                <div className="mt-4">
-
-                                                    {isOutOfStock ? (
-                                                        <Badge variant="destructive">
-                                                            Rupture de stock
-                                                        </Badge>
-                                                    ) : isAtStockLimit ? (
-                                                        <Badge variant="secondary">
-                                                            Stock maximum atteint
-                                                        </Badge>
-                                                    ) : (
-                                                        <p className="text-sm text-muted-foreground">
-                                                            Stock disponible :{' '}
-                                                            {stock}
-                                                        </p>
-                                                    )}
-
-                                                </div>
-
-                                                {/* Quantité */}
-
-                                                <div className="mt-4 flex flex-wrap items-center gap-3">
-
-                                                    <div className="flex items-center rounded-md border">
-
                                                         <Button
                                                             type="button"
                                                             variant="ghost"
-                                                            size="icon"
-                                                            onClick={() =>
-                                                                decreaseQuantity(
-                                                                    item.id
-                                                                )
-                                                            }
+                                                            size="sm"
+                                                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                                            onClick={() => removeFromCart(item.id)}
                                                         >
-                                                            <Minus className="h-4 w-4" />
+                                                            <Trash2 className="mr-2 h-4 w-4" />
+                                                            Supprimer
                                                         </Button>
-
-                                                        <span className="w-10 text-center font-medium">
-                                                            {
-                                                                quantity
-                                                            }
-                                                        </span>
-
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            onClick={() =>
-                                                                increaseQuantity(
-                                                                    item.id
-                                                                )
-                                                            }
-                                                            disabled={
-                                                                isAtStockLimit ||
-                                                                isOutOfStock
-                                                            }
-                                                        >
-                                                            <Plus className="h-4 w-4" />
-                                                        </Button>
-
                                                     </div>
-
-                                                    <Button
-                                                        type="button"
-                                                        variant="destructive"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            removeFromCart(
-                                                                item.id
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 className="mr-2 h-4 w-4" />
-                                                        Supprimer
-                                                    </Button>
-
                                                 </div>
-
                                             </div>
-
                                         </div>
-
                                     </CardContent>
-
                                 </Card>
                             )
                         })}
-
                     </div>
 
                     {/* Résumé */}
-
-                    <Card className="h-fit">
-
+                    <Card className="h-fit border-primary/20 shadow-lg">
                         <CardHeader>
-
-                            <CardTitle>
-                                Résumé
-                            </CardTitle>
-
+                            <CardTitle className="text-xl font-bold">Résumé de commande</CardTitle>
                         </CardHeader>
-
-                        <CardContent>
-
-                            <div className="flex justify-between">
-
-                                <span>
-                                    Produits
-                                </span>
-
-                                <span>
-                                    {total.toLocaleString(
-                                        'fr-FR'
-                                    )}{' '}
-                                    FCFA
-                                </span>
-
+                        <CardContent className="space-y-6">
+                            <div className="space-y-3">
+                                <div className="flex justify-between text-muted-foreground">
+                                    <span>Sous-total</span>
+                                    <span className="font-medium">
+                                        {total.toLocaleString('fr-FR')} FCFA
+                                    </span>
+                                </div>
+                                <div className="flex justify-between text-muted-foreground">
+                                    <span>Livraison</span>
+                                    <span className="font-medium">À calculer</span>
+                                </div>
+                                <div className="border-t pt-3 flex justify-between text-2xl font-extrabold">
+                                    <span>Total</span>
+                                    <span className="text-primary">
+                                        {total.toLocaleString('fr-FR')} FCFA
+                                    </span>
+                                </div>
                             </div>
 
-                            <div className="mt-4 flex justify-between">
-
-                                <span>
-                                    Livraison
-                                </span>
-
-                                <span>
-                                    À calculer
-                                </span>
-
-                            </div>
-
-                            <div className="my-4 border-t" />
-
-                            <div className="flex justify-between text-lg font-bold">
-
-                                <span>
-                                    Sous-total
-                                </span>
-
-                                <span>
-                                    {total.toLocaleString(
-                                        'fr-FR'
-                                    )}{' '}
-                                    FCFA
-                                </span>
-
-                            </div>
-
-                            {/* Avertissement stock */}
-
-                            {cartItems.some(
-                                (item) =>
-                                    Number(
-                                        item.stock
-                                    ) <= 0
-                            ) && (
-                                <div className="mt-4 flex gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
-
-                                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-
-                                    <p className="text-destructive">
-                                        Un produit de votre panier
-                                        n'est plus disponible.
-                                        Supprimez-le avant de
-                                        continuer.
+                            {cartItems.some((item) => Number(item.stock) <= 0) && (
+                                <div className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+                                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+                                    <p className="text-destructive font-medium">
+                                        Un produit de votre panier n'est plus disponible.
                                     </p>
-
                                 </div>
                             )}
 
-                            <Button
-                                asChild
-                                className="mt-6 w-full"
-                                disabled={
-                                    cartItems.some(
-                                        (item) =>
-                                            Number(
-                                                item.stock
-                                            ) <= 0 ||
-                                            Number(
-                                                item.quantity
-                                            ) >
-                                                Number(
-                                                    item.stock
-                                                )
-                                    )
-                                }
-                            >
-                                <Link
-                                    href={route(
-                                        'checkout'
-                                    )}
+                            <div className="space-y-3">
+                                <Button
+                                    asChild
+                                    className="w-full h-14 text-lg font-bold shadow-lg shadow-primary/20 transition-all hover:scale-105"
+                                    disabled={
+                                        cartItems.some(
+                                            (item) =>
+                                                Number(item.stock) <= 0 ||
+                                                Number(item.quantity) > Number(item.stock)
+                                        )
+                                    }
                                 >
-                                    Passer la commande
-                                </Link>
-                            </Button>
-
-                            <Button
-                                variant="outline"
-                                asChild
-                                className="mt-3 w-full"
-                            >
-                                <Link
-                                    href={route(
-                                        'products.index'
-                                    )}
+                                    <Link href={route('checkout')}>
+                                        Passer la commande
+                                    </Link>
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    asChild
+                                    className="w-full h-12 font-semibold"
                                 >
-                                    Continuer mes achats
-                                </Link>
-                            </Button>
-
+                                    <Link href={route('products.index')}>
+                                        Continuer mes achats
+                                    </Link>
+                                </Button>
+                            </div>
                         </CardContent>
-
                     </Card>
-
                 </div>
-
             </div>
-
         </div>
     )
 }

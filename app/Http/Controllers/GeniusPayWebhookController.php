@@ -82,6 +82,18 @@ class GeniusPayWebhookController extends Controller
             ], 400);
         }
 
+        // Idempotence : On utilise l'event_id du payload comme clé d'idempotence
+        $eventId = $payload['event_id'] ?? null;
+        if ($eventId) {
+            $existingPayment = Payment::where('idempotency_key', $eventId)->first();
+            if ($existingPayment && in_array($existingPayment->status, ['completed', 'failed'], true)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Événement déjà traité.',
+                ]);
+            }
+        }
+
         $event = $payload['event'] ?? $eventHeader;
 
         if (! $event) {
@@ -151,7 +163,8 @@ class GeniusPayWebhookController extends Controller
 
         DB::transaction(function () use (
             $payment,
-            $event
+            $event,
+            $payload
         ): void {
             $lockedPayment = Payment::query()
                 ->whereKey($payment->getKey())
@@ -166,6 +179,11 @@ class GeniusPayWebhookController extends Controller
                 )
             ) {
                 return;
+            }
+
+            // Mise à jour de la clé d'idempotence
+            if (isset($payload['event_id'])) {
+                $lockedPayment->update(['idempotency_key' => $payload['event_id']]);
             }
 
             $order = $lockedPayment->order()

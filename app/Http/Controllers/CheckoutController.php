@@ -8,8 +8,9 @@ use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Product;
-use App\Models\Promotion;
-use App\Services\GeniusPayService;
+use App\Mail\OrderConfirmedMail;
+use Illuminate\Support\Facades\Mail;
+
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -73,74 +74,9 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreOrderRequest $request)
     {
-        $validated = $request->validate([
-            'address_id' => [
-                'nullable',
-                'integer',
-                'exists:addresses,id',
-            ],
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
-            'city' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'commune' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'quartier' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'address' => [
-                'required',
-                'string',
-                'max:1000',
-            ],
-            'payment_method' => [
-                'nullable',
-                'in:cash_on_delivery,online',
-            ],
-            'payment_provider' => [
-                'nullable',
-                'in:wave_ci,orange_money_ci,mtn_money_ci',
-            ],
-            'items' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-            'items.*.id' => [
-                'required',
-                'integer',
-                'exists:products,id',
-                'distinct',
-            ],
-            'items.*.quantity' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
-            'promotion_code' => [
-                'nullable',
-                'string',
-                'max:50',
-            ],
-        ]);
+        $validated = $request->validated();
 
         if (! empty($validated['address_id'])) {
             $address = Address::query()
@@ -337,6 +273,9 @@ class CheckoutController extends Controller
                 return response('', 409)
                     ->header('X-Inertia-Location', $paymentDetails['payment_url'] ?? $paymentDetails['checkout_url']);
             }
+
+            // Send confirmation email for non-online or successful setup
+            Mail::to(auth()->user()->email)->send(new OrderConfirmedMail($order));
 
             return redirect()->route('orders.confirmation', $order);
         } catch (\Throwable $exception) {

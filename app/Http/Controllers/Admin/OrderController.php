@@ -7,6 +7,8 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\User;
+use App\Mail\OrderStatusUpdatedMail;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -130,6 +132,9 @@ class OrderController extends Controller
                 'comment' => $this->statusComment($newStatus),
             ]);
         });
+
+        // Send status update email to the customer
+        Mail::to($order->user->email)->send(new OrderStatusUpdatedMail($order, $newStatus));
 
         return back()->with(
             'success',

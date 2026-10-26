@@ -44,12 +44,8 @@ Route::get('/panier', fn () => Inertia::render('Cart'))
 Route::post(
     '/webhooks/geniuspay',
     [GeniusPayWebhookController::class, 'handle']
-)->name('geniuspay.webhook');
+)->middleware('throttle:10,1')->name('geniuspay.webhook');
 
-Route::post(
-    '/webhook/geniuspay',
-    [GeniusPayWebhookController::class, 'handle']
-);
 
 Route::get('/paiement/succes', function () {
     return redirect()->route('client.orders.index', [

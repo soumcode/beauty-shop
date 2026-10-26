@@ -74,7 +74,7 @@ export default function Index({
 
                 <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-                    <div>
+                    <div className="space-y-1">
                         <h1 className="text-3xl font-bold">
                             Promotions
                         </h1>
@@ -84,7 +84,7 @@ export default function Index({
                         </p>
                     </div>
 
-                    <Button asChild>
+                    <Button asChild className="w-full sm:w-auto">
                         <Link
                             href={route(
                                 'admin.promotions.create'
@@ -180,159 +180,215 @@ export default function Index({
                 ) : (
                     <Card className="overflow-hidden">
                         <CardContent className="p-0">
-                            <div className="overflow-x-auto">
+                            <div className="space-y-4">
+                                {/* Desktop Table */}
+                                <div className="hidden md:block overflow-x-auto">
+                                    <table className="w-full">
+                                        <thead className="border-b bg-muted/50">
+                                            <tr>
+                                                <th className="px-6 py-4 text-left text-sm font-semibold">
+                                                    Code
+                                                </th>
 
-                                <table className="w-full">
-                                    <thead className="border-b bg-muted/50">
-                                        <tr>
-                                            <th className="px-6 py-4 text-left text-sm font-semibold">
-                                                Code
-                                            </th>
+                                                <th className="px-6 py-4 text-left text-sm font-semibold">
+                                                    Nom
+                                                </th>
 
-                                            <th className="px-6 py-4 text-left text-sm font-semibold">
-                                                Nom
-                                            </th>
+                                                <th className="px-6 py-4 text-left text-sm font-semibold">
+                                                    Réduction
+                                                </th>
 
-                                            <th className="px-6 py-4 text-left text-sm font-semibold">
-                                                Réduction
-                                            </th>
+                                                <th className="px-6 py-4 text-left text-sm font-semibold">
+                                                    Utilisations
+                                                </th>
 
-                                            <th className="px-6 py-4 text-left text-sm font-semibold">
-                                                Utilisations
-                                            </th>
+                                                <th className="px-6 py-4 text-left text-sm font-semibold">
+                                                    Statut
+                                                </th>
 
-                                            <th className="px-6 py-4 text-left text-sm font-semibold">
-                                                Statut
-                                            </th>
+                                                <th className="px-6 py-4 text-right text-sm font-semibold">
+                                                    Actions
+                                                </th>
+                                            </tr>
+                                        </thead>
 
-                                            <th className="px-6 py-4 text-right text-sm font-semibold">
-                                                Actions
-                                            </th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        {promotions.data.map(
-                                            (promotion) => (
-                                                <tr
-                                                    key={
-                                                        promotion.id
-                                                    }
-                                                    className="border-b last:border-0"
-                                                >
-                                                    <td className="px-6 py-4">
-                                                        <span className="font-semibold">
-                                                            {
-                                                                promotion.code
-                                                            }
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        {
-                                                            promotion.name
+                                        <tbody>
+                                            {promotions.data.map(
+                                                (promotion) => (
+                                                    <tr
+                                                        key={
+                                                            promotion.id
                                                         }
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        {promotion.type ===
-                                                        'percentage'
-                                                            ? `${Number(
-                                                                  promotion.value
-                                                              )}%`
-                                                            : `${Number(
-                                                                  promotion.value
-                                                              ).toLocaleString(
-                                                                  'fr-FR'
-                                                              )} FCFA`}
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        {promotion.usage_count}
-
-                                                        {promotion.usage_limit && (
-                                                            <span className="text-muted-foreground">
-                                                                {' '}
-                                                                /
-                                                                {' '}
+                                                        className="border-b last:border-0 hover:bg-muted/20 transition-colors"
+                                                    >
+                                                        <td className="px-6 py-4">
+                                                            <span className="font-semibold">
                                                                 {
-                                                                    promotion.usage_limit
+                                                                    promotion.code
                                                                 }
                                                             </span>
-                                                        )}
-                                                    </td>
+                                                        </td>
 
-                                                    <td className="px-6 py-4">
-                                                        {promotion.is_active ? (
-                                                            <Badge>
-                                                                Active
-                                                            </Badge>
-                                                        ) : (
-                                                            <Badge variant="secondary">
-                                                                Inactive
-                                                            </Badge>
-                                                        )}
-                                                    </td>
+                                                        <td className="px-6 py-4">
+                                                            {
+                                                                promotion.name
+                                                            }
+                                                        </td>
 
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex justify-end gap-2">
+                                                        <td className="px-6 py-4">
+                                                            {promotion.type ===
+                                                            'percentage'
+                                                                ? `${Number(
+                                                                    promotion.value
+                                                                )}%`
+                                                                : `${Number(
+                                                                    promotion.value
+                                                                ).toLocaleString(
+                                                                    'fr-FR'
+                                                                )} FCFA`}
+                                                        </td>
 
-                                                            <Button
-                                                                asChild
-                                                                variant="outline"
-                                                                size="icon"
-                                                            >
-                                                                <Link
-                                                                    href={route(
-                                                                        'admin.promotions.edit',
-                                                                        promotion.id
-                                                                    )}
-                                                                    title="Modifier"
+                                                        <td className="px-6 py-4">
+                                                            {promotion.usage_count}
+
+                                                            {promotion.usage_limit && (
+                                                                <span className="text-muted-foreground">
+                                                                    {' '}
+                                                                    /
+                                                                    {' '}
+                                                                    {
+                                                                        promotion.usage_limit
+                                                                    }
+                                                                </span>
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-6 py-4">
+                                                            {promotion.is_active ? (
+                                                                <Badge>
+                                                                    Active
+                                                                </Badge>
+                                                            ) : (
+                                                                <Badge variant="secondary">
+                                                                    Inactive
+                                                                </Badge>
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-6 py-4">
+                                                            <div className="flex justify-end gap-2">
+
+                                                                <Button
+                                                                    asChild
+                                                                    variant="outline"
+                                                                    size="icon"
                                                                 >
-                                                                    <Edit className="h-4 w-4" />
-                                                                </Link>
-                                                            </Button>
+                                                                    <Link
+                                                                        href={route(
+                                                                            'admin.promotions.edit',
+                                                                            promotion.id
+                                                                        )}
+                                                                        title="Modifier"
+                                                                    >
+                                                                        <Edit className="h-4 w-4" />
+                                                                    </Link>
+                                                                </Button>
 
-                                                            <Button
-                                                                type="button"
-                                                                variant="outline"
-                                                                size="icon"
-                                                                onClick={() =>
-                                                                    togglePromotion(
-                                                                        promotion
-                                                                    )
-                                                                }
-                                                                title={
-                                                                    promotion.is_active
-                                                                        ? 'Désactiver'
-                                                                        : 'Activer'
-                                                                }
-                                                            >
-                                                                <Power className="h-4 w-4" />
-                                                            </Button>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="icon"
+                                                                    onClick={() =>
+                                                                        togglePromotion(
+                                                                            promotion
+                                                                        )
+                                                                    }
+                                                                    title={
+                                                                        promotion.is_active
+                                                                            ? 'Désactiver'
+                                                                            : 'Activer'
+                                                                    }
+                                                                >
+                                                                    <Power className="h-4 w-4" />
+                                                                </Button>
 
-                                                            <Button
-                                                                type="button"
-                                                                variant="outline"
-                                                                size="icon"
-                                                                onClick={() =>
-                                                                    handleDelete(
-                                                                        promotion
-                                                                    )
-                                                                }
-                                                                title="Supprimer"
-                                                            >
-                                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                                            </Button>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="icon"
+                                                                    onClick={() =>
+                                                                        handleDelete(
+                                                                            promotion
+                                                                        )
+                                                                    }
+                                                                    title="Supprimer"
+                                                                >
+                                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                                </Button>
 
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            )
-                                        )}
-                                    </tbody>
-                                </table>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
 
+                                {/* Mobile Cards */}
+                                <div className="grid grid-cols-1 gap-4 md:hidden">
+                                    {promotions.data.map((promotion) => (
+                                        <Card key={promotion.id} className="p-4">
+                                            <div className="flex items-start justify-between mb-4">
+                                                <div className="space-y-1">
+                                                    <p className="font-bold text-lg">{promotion.code}</p>
+                                                    <p className="text-sm text-muted-foreground">{promotion.name}</p>
+                                                </div>
+                                                <Badge variant={promotion.is_active ? 'default' : 'secondary'}>
+                                                    {promotion.is_active ? 'Active' : 'Inactive'}
+                                                </Badge>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+                                                <div className="flex flex-col">
+                                                    <span className="text-muted-foreground text-xs uppercase font-semibold">Réduction</span>
+                                                    <span className="font-medium">
+                                                        {promotion.type === 'percentage'
+                                                            ? `${Number(promotion.value)}%`
+                                                            : `${Number(promotion.value).toLocaleString('fr-FR')} FCFA`}
+                                                    </span>
+                                                </div>
+                                                <div className="flex flex-col text-right">
+                                                    <span className="text-muted-foreground text-xs uppercase font-semibold">Utilisations</span>
+                                                    <span className="font-medium">
+                                                        {promotion.usage_count}
+                                                        {promotion.usage_limit && ` / ${promotion.usage_limit}`}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <Button variant="outline" asChild className="flex-1">
+                                                    <Link href={route('admin.promotions.edit', promotion.id)}>
+                                                        Modifier
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    variant="outline"
+                                                    className="flex-1"
+                                                    onClick={() => togglePromotion(promotion)}
+                                                >
+                                                    {promotion.is_active ? 'Désactiver' : 'Activer'}
+                                                </Button>
+                                                <Button
+                                                    variant="destructive"
+                                                    className="flex-1"
+                                                    onClick={() => handleDelete(promotion)}
+                                                >
+                                                    Supprimer
+                                                </Button>
+                                            </div>
+                                        </Card>
+                                    ))}
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
@@ -349,7 +405,7 @@ export default function Index({
                                 className={`rounded-md border px-3 py-2 text-sm ${
                                     !link.url
                                         ? 'pointer-events-none opacity-50'
-                                        : ''
+                                        : 'hover:bg-muted'
                                 }`}
                                 dangerouslySetInnerHTML={{
                                     __html: link.label,

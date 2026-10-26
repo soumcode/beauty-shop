@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react'
-import { Heart } from 'lucide-react'
+import { Heart, Sparkles, Search } from 'lucide-react'
 
 import PublicLayout from '@/layouts/PublicLayout'
 
@@ -55,50 +55,67 @@ export default function Index({
         }
     }
 
+    const handleSearch = (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        const search = formData.get('search');
+        const category = formData.get('category');
+
+        router.get(route('products.index'), { search, category }, {
+            preserveState: true,
+            replace: true
+        });
+    }
+
     return (
-        <div className="min-h-screen bg-muted/30">
+        <main className="min-h-screen bg-muted/30">
 
-            {}
-            <div className="border-b bg-background">
-                <div className="mx-auto max-w-7xl px-6 py-6">
-
-                    <h1 className="text-3xl font-bold">
-                        Nos produits
-                    </h1>
-
-                    <p className="mt-2 text-muted-foreground">
-                        Découvrez nos produits de beauté.
-                    </p>
-
+            {/* Page Header */}
+            <div className="border-b bg-background relative overflow-hidden">
+                <div className="absolute right-0 top-0 h-64 w-64 translate-x-1/3 -translate-y-1/3 rounded-full bg-primary/10 blur-3xl" />
+                <div className="relative mx-auto max-w-7xl px-6 py-12">
+                    <div className="flex flex-col gap-2">
+                        <Badge variant="outline" className="w-fit px-3 py-0.5 text-xs font-medium border-primary/30 text-primary bg-primary/5">
+                            <Sparkles className="mr-1 h-3 w-3" />
+                            Collection Exclusive
+                        </Badge>
+                        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+                            L'art de la <span className="text-primary">Beauté</span>
+                        </h1>
+                        <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
+                            Explorez notre sélection rigoureuse de produits premium conçus pour révéler votre éclat naturel.
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <div className="mx-auto max-w-7xl px-6 py-8">
+            <div className="mx-auto max-w-7xl px-6 py-12">
 
-                {}
-                <Card className="mb-8">
+                {/* Filters Card */}
+                <Card className="mb-12 border-primary/10 shadow-sm transition-all hover:shadow-md">
                     <CardContent className="pt-6">
-
                         <form
-                            method="GET"
-                            action={route('products.index')}
+                            onSubmit={handleSearch}
                             className="flex flex-col gap-4 md:flex-row"
                         >
-
-                            <Input
-                                name="search"
-                                placeholder="Rechercher un produit..."
-                                defaultValue={
-                                    filters.search ?? ''
-                                }
-                            />
+                            <div className="relative flex-1">
+                                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input
+                                    name="search"
+                                    placeholder="Rechercher un produit d'exception..."
+                                    defaultValue={
+                                        filters.search ?? ''
+                                    }
+                                    className="pl-10"
+                                />
+                            </div>
 
                             <select
                                 name="category"
                                 defaultValue={
                                     filters.category ?? ''
                                 }
-                                className="h-10 rounded-md border bg-background px-3"
+                                className="h-10 rounded-md border bg-background px-3 focus:ring-primary"
                             >
                                 <option value="">
                                     Toutes les catégories
@@ -116,34 +133,28 @@ export default function Index({
                                 )}
                             </select>
 
-                            <Button type="submit">
+                            <Button type="submit" className="px-8 font-semibold shadow-sm shadow-primary/20">
                                 Rechercher
                             </Button>
-
                         </form>
-
                     </CardContent>
                 </Card>
 
-                {}
+                {/* Products Grid */}
                 {products.data.length > 0 ? (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-
+                    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {products.data.map(
                             (product) => (
-                                <Card
+                                <article
                                     key={product.id}
-                                    className="overflow-hidden transition hover:shadow-lg"
+                                    className="group overflow-hidden border-border transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-1"
                                 >
-
-                                    {}
-                                    <div className="relative aspect-square bg-muted">
-
+                                    <div className="relative aspect-square bg-muted overflow-hidden">
                                         {product.image ? (
                                             <img
                                                 src={`/storage/${product.image}`}
                                                 alt={product.name}
-                                                className="h-full w-full object-cover"
+                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             />
                                         ) : (
                                             <div className="flex h-full items-center justify-center text-muted-foreground">
@@ -156,7 +167,7 @@ export default function Index({
                                                 type="button"
                                                 variant="secondary"
                                                 size="icon"
-                                                className="absolute right-3 top-3 rounded-full shadow-md"
+                                                className="absolute right-3 top-3 rounded-full shadow-md backdrop-blur-sm bg-white/80 dark:bg-zinc-900/80 transition-all hover:scale-110"
                                                 onClick={() =>
                                                     toggleFavorite(
                                                         product
@@ -175,49 +186,45 @@ export default function Index({
                                                     )
                                                         ? 'Retirer des favoris'
                                                         : 'Ajouter aux favoris'
-                                                }
-                                            >
+                                                    }
+                                                >
                                                 <Heart
-                                                    className={`h-5 w-5 ${
+                                                    className={`h-5 w-5 transition-colors ${
                                                         isFavorite(
                                                             product.id
                                                         )
                                                             ? 'fill-current text-destructive'
-                                                            : ''
+                                                            : 'text-muted-foreground'
                                                     }`}
                                                 />
                                             </Button>
                                         )}
-
                                     </div>
 
-                                    <CardContent className="p-5">
-
-                                        <div className="mb-2 flex items-center justify-between gap-2">
-
-                                            <Badge variant="secondary">
+                                    <CardContent className="p-6">
+                                        <div className="mb-3 flex items-center justify-between gap-2">
+                                            <Badge variant="secondary" className="font-medium">
                                                 {
                                                     product.category?.name
                                                 }
                                             </Badge>
 
                                             {product.stock > 0 ? (
-                                                <Badge>
+                                                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
                                                     En stock
-                                                </Badge>
+                                                                </Badge>
                                             ) : (
                                                 <Badge variant="destructive">
                                                     Rupture
                                                 </Badge>
                                             )}
-
                                         </div>
 
-                                        <h2 className="text-lg font-semibold">
+                                        <h2 className="text-lg font-bold leading-tight group-hover:text-primary transition-colors">
                                             {product.name}
                                         </h2>
 
-                                        <p className="mt-2 text-xl font-bold">
+                                        <p className="mt-2 text-2xl font-extrabold text-foreground">
                                             {Number(
                                                 product.price
                                             ).toLocaleString(
@@ -228,7 +235,7 @@ export default function Index({
 
                                         <Button
                                             asChild
-                                            className="mt-4 w-full"
+                                            className="mt-6 w-full py-6 text-base font-semibold shadow-sm transition-all hover:shadow-lg"
                                         >
                                             <Link
                                                 href={route(
@@ -239,34 +246,29 @@ export default function Index({
                                                 Voir le produit
                                             </Link>
                                         </Button>
-
                                     </CardContent>
-
-                                </Card>
+                                </article>
                             )
                         )}
-
                     </div>
                 ) : (
-                    <Card>
-                        <CardContent className="py-12 text-center">
-
-                            <h2 className="text-xl font-semibold">
+                    <Card className="border-dashed">
+                        <CardContent className="py-20 text-center">
+                            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+                                <Search className="h-8 w-8 text-muted-foreground" />
+                            </div>
+                            <h2 className="text-2xl font-bold">
                                 Aucun produit trouvé
                             </h2>
-
                             <p className="mt-2 text-muted-foreground">
-                                Essayez une autre recherche ou
-                                une autre catégorie.
+                                Essayez une autre recherche ou explorez une autre catégorie.
                             </p>
-
                         </CardContent>
                     </Card>
                 )}
 
-                {}
-                <div className="mt-8 flex flex-wrap justify-center gap-2">
-
+                {/* Pagination */}
+                <div className="mt-12 flex flex-wrap justify-center gap-2">
                     {products.links.map(
                         (link, index) => (
                             <Link
@@ -274,10 +276,10 @@ export default function Index({
                                 href={
                                     link.url ?? '#'
                                 }
-                                className={`rounded-md border px-3 py-2 text-sm ${
+                                className={`rounded-md border px-4 py-2 text-sm transition-all ${
                                     !link.url
-                                        ? 'pointer-events-none opacity-50'
-                                        : ''
+                                        ? 'pointer-events-none opacity-50 bg-muted'
+                                        : 'hover:bg-primary/10 hover:border-primary/50 hover:text-primary'
                                 }`}
                                 dangerouslySetInnerHTML={{
                                     __html: link.label,
@@ -285,14 +287,11 @@ export default function Index({
                             />
                         )
                     )}
-
                 </div>
-
             </div>
-        </div>
+        </main>
     )
 }
-
 
 Index.layout = (page) => (
     <PublicLayout>

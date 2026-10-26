@@ -11,7 +11,6 @@ import {
 } from 'lucide-react'
 
 import {
-    useEffect,
     useState,
 } from 'react'
 
@@ -106,37 +105,6 @@ export default function Checkout({
         promotionLoading,
         setPromotionLoading,
     ] = useState(false)
-
-    useEffect(() => {
-        if (!defaultAddress) {
-            return
-        }
-
-        form.setData({
-            ...form.data,
-            address_id: String(
-                defaultAddress.id
-            ),
-            name:
-                defaultAddress.name ||
-                '',
-            phone:
-                defaultAddress.phone ||
-                '',
-            city:
-                defaultAddress.city ||
-                '',
-            commune:
-                defaultAddress.commune ||
-                '',
-            quartier:
-                defaultAddress.quartier ||
-                '',
-            address:
-                defaultAddress.address ||
-                '',
-        })
-    }, [defaultAddress?.id])
 
     const handleAddressChange = (
         event
@@ -393,7 +361,7 @@ export default function Checkout({
 
                         </CardContent>
                     </Card>
-                </div>
+                </div}
             </>
         )
     }
@@ -427,7 +395,7 @@ export default function Checkout({
                         Vérifiez vos informations avant de
                         confirmer votre commande.
                     </p>
-                </div>
+                </div}
 
                 <form
                     onSubmit={submit}
@@ -919,7 +887,6 @@ export default function Checkout({
                                 ? 'Création de la commande...'
                                 : 'Confirmer la commande'}
                         </Button>
-
                     </div>
 
                     {/* Résumé */}

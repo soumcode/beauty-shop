@@ -19,11 +19,10 @@ class ProductController extends Controller
             ->where('status', 'active')
             ->where('stock', '>', 0)
             ->when($search, function ($query, $search) {
-                $query->where(
-                    'name',
-                    'like',
-                    "%{$search}%"
-                );
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+                });
             })
             ->when($category, function ($query, $category) {
                 $query->where(

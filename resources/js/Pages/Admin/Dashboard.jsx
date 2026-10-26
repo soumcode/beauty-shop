@@ -141,11 +141,11 @@ export default function Dashboard({
         <>
             <Head title="Dashboard Admin" />
 
-            <div className="space-y-8 p-6">
+            <main className="space-y-8 p-6">
 
                 {/* En-tête */}
 
-                <div>
+                <div className="mb-4">
                     <h1 className="text-3xl font-bold">
                         Dashboard Admin
                     </h1>
@@ -157,7 +157,7 @@ export default function Dashboard({
 
                 {/* Statistiques générales */}
 
-                <div>
+                <section>
                     <h2 className="mb-4 text-xl font-semibold">
                         Vue générale
                     </h2>
@@ -193,11 +193,11 @@ export default function Dashboard({
                         })}
 
                     </div>
-                </div>
+                </section>
 
                 {/* Stock */}
 
-                <div>
+                <section>
                     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
                         <div>
@@ -257,7 +257,7 @@ export default function Dashboard({
                         })}
 
                     </div>
-                </div>
+                </section>
 
                 {/* Montant des commandes livrées */}
 
@@ -290,7 +290,7 @@ export default function Dashboard({
 
                 {/* État des commandes */}
 
-                <div>
+                <section>
 
                     <h2 className="mb-4 text-xl font-semibold">
                         État des commandes
@@ -327,143 +327,144 @@ export default function Dashboard({
                         })}
 
                     </div>
-
-                </div>
+                </section>
 
                 {/* Commandes récentes */}
 
-                <Card>
+                <section>
+                    <Card>
 
-                    <CardHeader>
+                        <CardHeader>
 
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-                            <div>
-                                <CardTitle>
-                                    Commandes récentes
-                                </CardTitle>
+                                <div>
+                                    <CardTitle>
+                                        Commandes récentes
+                                    </CardTitle>
 
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    Les dernières commandes enregistrées.
-                                </p>
-                            </div>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        Les dernières commandes enregistrées.
+                                    </p>
+                                </div>
 
-                            <Button
-                                variant="outline"
-                                asChild
-                            >
-                                <Link
-                                    href={route(
-                                        'admin.orders.index'
-                                    )}
+                                <Button
+                                    variant="outline"
+                                    asChild
                                 >
-                                    Voir toutes les commandes
-                                </Link>
-                            </Button>
+                                    <Link
+                                        href={route(
+                                            'admin.orders.index'
+                                        )}
+                                    >
+                                        Voir toutes les commandes
+                                    </Link>
+                                </Button>
 
-                        </div>
-
-                    </CardHeader>
-
-                    <CardContent>
-
-                        {recentOrders.length === 0 ? (
-                            <div className="py-10 text-center text-muted-foreground">
-                                Aucune commande pour le moment.
                             </div>
-                        ) : (
-                            <div className="space-y-4">
 
-                                {recentOrders.map(
-                                    (order) => (
-                                        <div
-                                            key={order.id}
-                                            className="flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
-                                        >
+                        </CardHeader>
 
-                                            <div>
+                        <CardContent>
 
-                                                <p className="font-medium">
-                                                    Commande #{order.id}
-                                                </p>
+                            {recentOrders.length === 0 ? (
+                                <div className="py-10 text-center text-muted-foreground">
+                                    Aucune commande pour le moment.
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
 
-                                                <p className="mt-1 text-sm text-muted-foreground">
-                                                    Client :{' '}
-                                                    {order.user?.name ??
-                                                        'Client'}
-                                                </p>
+                                    {recentOrders.map(
+                                        (order) => (
+                                            <article
+                                                key={order.id}
+                                                className="flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                                            >
 
-                                                <p className="mt-1 text-xs text-muted-foreground">
-                                                    {new Date(
-                                                        order.created_at
-                                                    ).toLocaleDateString(
-                                                        'fr-FR',
-                                                        {
-                                                            day: '2-digit',
-                                                            month: 'long',
-                                                            year: 'numeric',
+                                                <div>
+
+                                                    <p className="font-medium">
+                                                        Commande #{order.id}
+                                                    </p>
+
+                                                    <p className="mt-1 text-sm text-muted-foreground">
+                                                        Client :{' '}
+                                                        {order.user?.name ??
+                                                            'Client'}
+                                                    </p>
+
+                                                    <p className="mt-1 text-xs text-muted-foreground">
+                                                        {new Date(
+                                                            order.created_at
+                                                        ).toLocaleDateString(
+                                                            'fr-FR',
+                                                            {
+                                                                day: '2-digit',
+                                                                month: 'long',
+                                                                year: 'numeric',
+                                                            }
+                                                        )}
+                                                    </p>
+
+                                                </div>
+
+                                                <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+
+                                                    <Badge
+                                                        variant={
+                                                            statusVariants[
+                                                                order.status
+                                                            ] ??
+                                                            'secondary'
                                                         }
-                                                    )}
-                                                </p>
-
-                                            </div>
-
-                                            <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-
-                                                <Badge
-                                                    variant={
-                                                        statusVariants[
+                                                    >
+                                                        {statusLabels[
                                                             order.status
                                                         ] ??
-                                                        'secondary'
-                                                    }
-                                                >
-                                                    {statusLabels[
-                                                        order.status
-                                                    ] ??
-                                                        order.status}
-                                                </Badge>
+                                                            order.status}
+                                                    </Badge>
 
-                                                <p className="font-medium">
+                                                    <p className="font-medium">
 
-                                                    {Number(
-                                                        order.total
-                                                    ).toLocaleString(
-                                                        'fr-FR'
-                                                    )}{' '}
-                                                    FCFA
+                                                        {Number(
+                                                            order.total
+                                                        ).toLocaleString(
+                                                            'fr-FR'
+                                                        )}{' '}
+                                                        FCFA
 
-                                                </p>
+                                                    </p>
 
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    asChild
-                                                >
-                                                    <Link
-                                                        href={route(
-                                                            'admin.orders.show',
-                                                            order.id
-                                                        )}
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        asChild
                                                     >
-                                                        Voir
-                                                    </Link>
-                                                </Button>
+                                                        <Link
+                                                            href={route(
+                                                                'admin.orders.show',
+                                                                order.id
+                                                            )}
+                                                        >
+                                                            Voir
+                                                        </Link>
+                                                    </Button>
 
-                                            </div>
+                                                </div>
 
-                                        </div>
-                                    )
-                                )}
+                                            </article>
+                                        )
+                                    )}
 
-                            </div>
-                        )}
+                                </div>
+                            )}
 
-                    </CardContent>
+                        </CardContent>
 
-                </Card>
+                    </Card>
+                </section>
 
-            </div>
+            </main>
         </>
     )
 }

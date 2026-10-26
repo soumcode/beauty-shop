@@ -25,29 +25,29 @@ export default function Register() {
         <GuestLayout>
             <Head title="Créer un compte" />
 
-            <div>
-                <p className="text-xs font-medium tracking-wide text-slate-500">
+            <div className="flex flex-col">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">
                     Bienvenue chez Beauty Shop
                 </p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">
+                <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground">
                     Créez votre compte
                 </h1>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     Inscrivez-vous pour profiter pleinement de votre boutique beauté.
                 </p>
 
-                <form onSubmit={submit} className="mt-7 flex flex-col gap-4">
-                    <div>
+                <form onSubmit={submit} className="mt-7 flex flex-col gap-5">
+                    <div className="space-y-2">
                         <InputLabel
                             htmlFor="name"
                             value="Nom complet"
-                            className="text-xs font-medium text-slate-700"
+                            className="text-xs font-medium text-foreground"
                         />
                         <TextInput
                             id="name"
                             name="name"
                             value={data.name}
-                            className="mt-2 block w-full rounded-lg border-0 bg-rose-50/80 px-4 py-3 text-sm text-slate-900 shadow-none focus:bg-white focus:ring-2 focus:ring-brand-coral/50"
+                            className="mt-2 block w-full rounded-lg border-input bg-background px-4 py-3 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary"
                             autoComplete="name"
                             isFocused={true}
                             placeholder="Votre nom"
@@ -57,18 +57,18 @@ export default function Register() {
                         <InputError message={errors.name} className="mt-1.5" />
                     </div>
 
-                    <div>
+                    <div className="space-y-2">
                         <InputLabel
                             htmlFor="email"
                             value="Adresse e-mail"
-                            className="text-xs font-medium text-slate-700"
+                            className="text-xs font-medium text-foreground"
                         />
                         <TextInput
                             id="email"
                             type="email"
                             name="email"
                             value={data.email}
-                            className="mt-2 block w-full rounded-lg border-0 bg-rose-50/80 px-4 py-3 text-sm text-slate-900 shadow-none focus:bg-white focus:ring-2 focus:ring-brand-coral/50"
+                            className="mt-2 block w-full rounded-lg border-input bg-background px-4 py-3 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary"
                             autoComplete="username"
                             placeholder="vous@exemple.com"
                             onChange={(e) => setData('email', e.target.value)}
@@ -77,18 +77,18 @@ export default function Register() {
                         <InputError message={errors.email} className="mt-1.5" />
                     </div>
 
-                    <div>
+                    <div className="space-y-2">
                         <InputLabel
                             htmlFor="password"
                             value="Mot de passe"
-                            className="text-xs font-medium text-slate-700"
+                            className="text-xs font-medium text-foreground"
                         />
                         <TextInput
                             id="password"
                             type="password"
                             name="password"
                             value={data.password}
-                            className="mt-2 block w-full rounded-lg border-0 bg-rose-50/80 px-4 py-3 text-sm text-slate-900 shadow-none focus:bg-white focus:ring-2 focus:ring-brand-coral/50"
+                            className="mt-2 block w-full rounded-lg border-input bg-background px-4 py-3 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary"
                             autoComplete="new-password"
                             placeholder="8 caractères minimum"
                             onChange={(e) => setData('password', e.target.value)}
@@ -97,18 +97,18 @@ export default function Register() {
                         <InputError message={errors.password} className="mt-1.5" />
                     </div>
 
-                    <div>
+                    <div className="space-y-2">
                         <InputLabel
                             htmlFor="password_confirmation"
                             value="Confirmer le mot de passe"
-                            className="text-xs font-medium text-slate-700"
+                            className="text-xs font-medium text-foreground"
                         />
                         <TextInput
                             id="password_confirmation"
                             type="password"
                             name="password_confirmation"
                             value={data.password_confirmation}
-                            className="mt-2 block w-full rounded-lg border-0 bg-rose-50/80 px-4 py-3 text-sm text-slate-900 shadow-none focus:bg-white focus:ring-2 focus:ring-brand-coral/50"
+                            className="mt-2 block w-full rounded-lg border-input bg-background px-4 py-3 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary"
                             autoComplete="new-password"
                             onChange={(e) =>
                                 setData('password_confirmation', e.target.value)
@@ -123,13 +123,13 @@ export default function Register() {
 
                     <PrimaryButton
                         disabled={processing}
-                        className="mt-2 w-full rounded-full py-3 text-xs"
+                        className="mt-2 w-full rounded-full py-3 text-sm font-bold transition-all hover:scale-[1.02] active:scale-95"
                     >
                         {processing ? 'Création en cours...' : 'Créer mon compte'}
                         {!processing && (
                             <svg
                                 aria-hidden="true"
-                                className="h-4 w-4"
+                                className="ml-2 h-4 w-4"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -144,11 +144,11 @@ export default function Register() {
                         )}
                     </PrimaryButton>
 
-                    <p className="pt-1 text-center text-xs text-slate-500">
+                    <p className="pt-4 text-center text-sm text-muted-foreground">
                         Vous avez déjà un compte ?{' '}
                         <Link
                             href={route('login')}
-                            className="font-medium text-brand-coral hover:text-brand-coral/80 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+                            className="font-bold text-primary hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             Connectez-vous
                         </Link>

@@ -90,27 +90,27 @@ export default function Dashboard({
 
                 {/* Statistiques */}
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
 
                     {statCards.map((stat) => {
                         const Icon = stat.icon
 
                         return (
-                            <Card key={stat.title}>
+                            <Card key={stat.title} className="p-2">
 
-                                <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 
-                                    <CardTitle className="text-sm font-medium">
+                                    <CardTitle className="text-xs font-medium leading-tight">
                                         {stat.title}
                                     </CardTitle>
 
-                                    <Icon className="h-5 w-5 text-muted-foreground" />
+                                    <Icon className="h-4 w-4 text-muted-foreground" />
 
                                 </CardHeader>
 
                                 <CardContent>
 
-                                    <p className="text-3xl font-bold">
+                                    <p className="text-2xl font-bold">
                                         {stat.value}
                                     </p>
 

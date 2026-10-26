@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Link, useForm } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 
@@ -18,7 +17,7 @@ export default function Show({
     nextStatusOptions,
     availableDrivers,
 }) {
-    
+
     const {
         data: statusData,
         setData: setStatusData,
@@ -29,14 +28,6 @@ export default function Show({
         status: nextStatusOptions[0] ?? order.status,
     })
 
-    useEffect(() => {
-        setStatusData(
-            'status',
-            nextStatusOptions[0] ?? order.status
-        )
-    }, [order.id, order.status, nextStatusOptions[0]])
-
-    
     const {
         data: driverData,
         setData: setDriverData,
@@ -74,7 +65,6 @@ export default function Show({
 
             <div className="mx-auto max-w-6xl">
 
-                {}
                 <div className="mb-6">
 
                     <Button
@@ -92,7 +82,6 @@ export default function Show({
 
                 </div>
 
-                {}
                 <div className="mb-6">
 
                     <h1 className="text-3xl font-bold">
@@ -107,10 +96,8 @@ export default function Show({
 
                 <div className="grid gap-6 lg:grid-cols-3">
 
-                    {}
                     <div className="space-y-6 lg:col-span-2">
 
-                        {}
                         <Card>
 
                             <CardHeader>
@@ -152,7 +139,6 @@ export default function Show({
 
                         </Card>
 
-                        {}
                         <Card>
 
                             <CardHeader>
@@ -246,7 +232,6 @@ export default function Show({
 
                         </Card>
 
-                        {}
                         <Card>
 
                             <CardHeader>
@@ -299,10 +284,8 @@ export default function Show({
 
                     </div>
 
-                    {}
                     <div className="space-y-6">
 
-                        {}
                         <Card>
 
                             <CardHeader>
@@ -413,7 +396,6 @@ export default function Show({
 
                         </Card>
 
-                        {}
                         {!order.delivery && (
                                 <Card>
 
@@ -528,129 +510,129 @@ export default function Show({
                                 </Card>
                             )}
 
-                        {}
-                        {order.delivery && (
+                            {order.delivery && (
+                                <Card>
+
+                                    <CardHeader>
+                                        <CardTitle>
+                                            Livraison
+                                        </CardTitle>
+                                    </CardHeader>
+
+                                    <CardContent className="space-y-3">
+
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">
+                                                Livreur
+                                            </p>
+
+                                            <p className="font-medium">
+                                                {
+                                                    order.delivery
+                                                        .driver
+                                                        ?.name
+                                                }
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">
+                                                Téléphone
+                                            </p>
+
+                                            <p className="font-medium">
+                                                {
+                                                    order.delivery
+                                                        .driver
+                                                        ?.phone
+                                                }
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">
+                                                État
+                                            </p>
+
+                                            <Badge>
+                                                {
+                                                    order.delivery
+                                                        .status
+                                                }
+                                            </Badge>
+                                        </div>
+
+                                    </CardContent>
+
+                                </Card>
+                            )}
+
                             <Card>
 
                                 <CardHeader>
                                     <CardTitle>
-                                        Livraison
+                                        Résumé
                                     </CardTitle>
                                 </CardHeader>
 
-                                <CardContent className="space-y-3">
+                                <CardContent className="space-y-4">
 
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">
-                                            Livreur
-                                        </p>
-
-                                        <p className="font-medium">
-                                            {
-                                                order.delivery
-                                                    .driver
-                                                    ?.name
-                                            }
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">
-                                            Téléphone
-                                        </p>
-
-                                        <p className="font-medium">
-                                            {
-                                                order.delivery
-                                                    .driver
-                                                    ?.phone
-                                            }
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">
-                                            État
-                                        </p>
-
-                                        <Badge>
-                                            {
-                                                order.delivery
-                                                    .status
-                                            }
-                                        </Badge>
-                                    </div>
-
-                                </CardContent>
-
-                            </Card>
-                        )}
-
-                        {}
-                        <Card>
-
-                            <CardHeader>
-                                <CardTitle>
-                                    Résumé
-                                </CardTitle>
-                            </CardHeader>
-
-                            <CardContent className="space-y-4">
-
-                                <div className="flex justify-between">
-                                    <span>
-                                        Sous-total
-                                    </span>
-
-                                    <span>
-                                        {Number(
-                                            order.subtotal
-                                        ).toLocaleString(
-                                            'fr-FR'
-                                        )}{' '}
-                                        FCFA
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-between">
-                                    <span>
-                                        Livraison
-                                    </span>
-
-                                    <span>
-                                        {Number(
-                                            order.delivery_fee
-                                        ).toLocaleString(
-                                            'fr-FR'
-                                        )}{' '}
-                                        FCFA
-                                    </span>
-                                </div>
-
-                                <div className="border-t pt-4">
-
-                                    <div className="flex justify-between text-xl font-bold">
-
+                                    <div className="flex justify-between">
                                         <span>
-                                            Total
+                                            Sous-total
                                         </span>
 
                                         <span>
                                             {Number(
-                                                order.total
+                                                order.subtotal
                                             ).toLocaleString(
                                                 'fr-FR'
                                             )}{' '}
                                             FCFA
                                         </span>
+                                    </div>
+
+                                    <div className="flex justify-between">
+                                        <span>
+                                            Livraison
+                                        </span>
+
+                                        <span>
+                                            {Number(
+                                                order.delivery_fee
+                                            ).toLocaleString(
+                                                'fr-FR'
+                                            )}{' '}
+                                            FCFA
+                                        </span>
+                                    </div>
+
+                                    <div className="border-t pt-4">
+
+                                        <div className="flex justify-between text-xl font-bold">
+
+                                            <span>
+                                                Total
+                                            </span>
+
+                                            <span>
+                                                {Number(
+                                                    order.total
+                                                ).toLocaleString(
+                                                    'fr-FR'
+                                                )}{' '}
+                                                FCFA
+                                            </span>
+
+                                        </div>
 
                                     </div>
 
-                                </div>
+                                </CardContent>
 
-                            </CardContent>
+                            </Card>
 
-                        </Card>
+                        </div>
 
                     </div>
 
