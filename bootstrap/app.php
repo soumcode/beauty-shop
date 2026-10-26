@@ -43,5 +43,20 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->respond(function (Request $request, Throwable $e) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+
+            $code = match (true) {
+                $e instanceof \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException => '403',
+                $e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException => '404',
+                $e instanceof \Illuminate\Session\TokenMismatchException => '419',
+                default => '500',
+            };
+
+            return app(\App\Http\Controllers\ErrorController::class)->show($request, $code);
+        });
     })
     ->create();
