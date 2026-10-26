@@ -112,6 +112,11 @@ export default function Show({ order }) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                        <Button variant="outline" asChild className="min-h-11">
+                            <Link href={route('client.orders.receipt', order.id)}>
+                                Reçu
+                            </Link>
+                        </Button>
                         <Badge
                             variant={
                                 statusVariants[order.status] || 'secondary'

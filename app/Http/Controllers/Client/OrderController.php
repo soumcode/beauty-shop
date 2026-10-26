@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class OrderController extends Controller
 {
@@ -57,6 +58,17 @@ class OrderController extends Controller
                 'order' => $order,
             ]
         );
+    }
+
+    public function receipt(Order $order): Response
+    {
+        $this->authorize('view', $order);
+
+        $order->load('items.product');
+
+        return Inertia::render('Client/Orders/Receipt', [
+            'order' => $order,
+        ]);
     }
 
     public function cancel(Order $order)

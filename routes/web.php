@@ -124,6 +124,11 @@ Route::middleware('auth')->group(function () {
         'index',
     ])->name('client.orders.index');
 
+    Route::get('/mes-commandes/{order}/recu', [
+        ClientOrderController::class,
+        'receipt',
+    ])->name('client.orders.receipt');
+
     Route::get('/mes-commandes/{order}', [
         ClientOrderController::class,
         'show',
