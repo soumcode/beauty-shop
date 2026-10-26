@@ -27,6 +27,15 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'email.required' => 'L\'adresse e-mail est requise.',
+            'email.email' => 'L\'adresse e-mail doit être valide.',
+            'password.required' => 'Le mot de passe est requis.',
+        ];
+    }
+
     
     public function authenticate(): void
     {
