@@ -370,7 +370,7 @@ export default function Checkout({
         <>
             <Head title="Passer la commande" />
 
-            <div className="mx-auto max-w-6xl space-y-8 p-6">
+            <div className="mx-auto max-w-6xl space-y-8 p-4 sm:p-6">
 
                 {/* Retour */}
                 <Button

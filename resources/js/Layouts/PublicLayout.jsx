@@ -223,7 +223,33 @@ export default function PublicLayout({ children }) {
                     </div>
                 )}
             </header>
-            <main>{children}</main>
+            <main className="pb-20 md:pb-0">{children}</main>
+
+            <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 p-2 backdrop-blur md:hidden">
+                <div className="mx-auto grid max-w-md grid-cols-4 gap-2">
+                    <Link href={route('home')} className="flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+                        <Home className="h-4 w-4" />
+                        Accueil
+                    </Link>
+                    <Link href={route('products.index')} className="flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+                        <Search className="h-4 w-4" />
+                        Produits
+                    </Link>
+                    <Link href={route('cart.index')} className="relative flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+                        <ShoppingCart className="h-4 w-4" />
+                        Panier
+                        {cartCount > 0 && (
+                            <span className="absolute right-2 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-medium text-primary-foreground">
+                                {cartCount}
+                            </span>
+                        )}
+                    </Link>
+                    <Link href={user ? getDashboardRoute() : route('login')} className="flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+                        <User className="h-4 w-4" />
+                        {user ? 'Compte' : 'Login'}
+                    </Link>
+                </div>
+            </nav>
         </div>
     )
 }

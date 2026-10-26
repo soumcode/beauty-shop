@@ -35,7 +35,7 @@ export default function Cart() {
 
     if (cartItems.length === 0) {
         return (
-            <div className="min-h-screen bg-muted/30 p-6">
+            <div className="min-h-screen bg-muted/30 p-4 sm:p-6">
                 <div className="mx-auto max-w-4xl">
                     <Card className="border-primary/10">
                         <CardContent className="py-20 text-center">
@@ -68,7 +68,7 @@ export default function Cart() {
     }
 
     return (
-        <div className="min-h-screen bg-muted/30 p-6">
+        <div className="min-h-screen bg-muted/30 p-4 sm:p-6">
             <div className="mx-auto max-w-6xl">
                 {/* En-tête */}
                 <div className="mb-10">
