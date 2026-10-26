@@ -22,6 +22,8 @@ class StoreProductRequest extends FormRequest
             'stock' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:active,inactive'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'gallery_images' => ['nullable', 'array', 'max:5'],
+            'gallery_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ];
     }
 
@@ -45,6 +47,10 @@ class StoreProductRequest extends FormRequest
             'image.image' => 'Le fichier doit être une image.',
             'image.mimes' => 'L\'image doit être au format jpeg, png, jpg ou webp.',
             'image.max' => 'L\'image ne doit pas dépasser 2 Mo.',
+            'gallery_images.max' => 'Vous pouvez ajouter jusqu’à cinq images supplémentaires.',
+            'gallery_images.*.image' => 'Chaque fichier supplémentaire doit être une image.',
+            'gallery_images.*.mimes' => 'Les images doivent être au format jpeg, png, jpg ou webp.',
+            'gallery_images.*.max' => 'Chaque image ne doit pas dépasser 2 Mo.',
         ];
     }
 }

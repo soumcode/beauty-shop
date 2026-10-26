@@ -30,10 +30,12 @@ export default function Create({ categories }) {
         stock: 0,
         status: 'active',
         image: null,
+        gallery_images: [],
     })
 
     const [imagePreview, setImagePreview] =
         useState(null)
+    const [galleryPreviews, setGalleryPreviews] = useState([])
 
     
     useEffect(() => {
@@ -52,6 +54,19 @@ export default function Create({ categories }) {
             URL.revokeObjectURL(objectUrl)
         }
     }, [data.image])
+
+    useEffect(() => {
+        const previews = data.gallery_images.map((image) => ({
+            fileName: image.name,
+            url: URL.createObjectURL(image),
+        }))
+
+        setGalleryPreviews(previews)
+
+        return () => {
+            previews.forEach(({ url }) => URL.revokeObjectURL(url))
+        }
+    }, [data.gallery_images])
 
     const submit = (e) => {
         e.preventDefault()
@@ -384,6 +399,51 @@ export default function Create({ categories }) {
 
                             </div>
                         )}
+
+                        <div className="space-y-2">
+                            <Label htmlFor="gallery_images">
+                                Images supplémentaires (5 maximum)
+                            </Label>
+                            <Input
+                                id="gallery_images"
+                                type="file"
+                                accept="image/jpeg,image/png,image/jpg,image/webp"
+                                multiple
+                                onChange={(event) =>
+                                    setData(
+                                        'gallery_images',
+                                        Array.from(event.target.files ?? [])
+                                    )
+                                }
+                            />
+                            <p className="text-sm text-muted-foreground">
+                                JPG, PNG ou WebP — 2 Mo maximum par image.
+                            </p>
+                            {errors.gallery_images && (
+                                <p role="alert" className="text-sm text-red-500">
+                                    {errors.gallery_images}
+                                </p>
+                            )}
+                            {Object.entries(errors)
+                                .filter(([field]) => field.startsWith('gallery_images.'))
+                                .map(([field, message]) => (
+                                    <p key={field} role="alert" className="text-sm text-red-500">
+                                        {message}
+                                    </p>
+                                ))}
+                            {galleryPreviews.length > 0 && (
+                                <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3">
+                                    {galleryPreviews.map(({ fileName, url }) => (
+                                        <img
+                                            key={`${fileName}-${url}`}
+                                            src={url}
+                                            alt={`Aperçu : ${fileName}`}
+                                            className="aspect-square w-full rounded-lg object-cover"
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </div>
 
                         {}
                         {progress && (

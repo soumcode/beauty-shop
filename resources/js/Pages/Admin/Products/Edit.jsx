@@ -37,6 +37,8 @@ export default function Edit({
         status: product.status,
 
         image: null,
+        gallery_images: [],
+        gallery_images_to_remove: [],
     })
 
     const [imagePreview, setImagePreview] =
@@ -45,6 +47,7 @@ export default function Edit({
                 ? `/storage/${product.image}`
                 : null
         )
+    const [galleryPreviews, setGalleryPreviews] = useState([])
 
     
     useEffect(() => {
@@ -62,6 +65,19 @@ export default function Edit({
             URL.revokeObjectURL(objectUrl)
         }
     }, [data.image])
+
+    useEffect(() => {
+        const previews = data.gallery_images.map((image) => ({
+            fileName: image.name,
+            url: URL.createObjectURL(image),
+        }))
+
+        setGalleryPreviews(previews)
+
+        return () => {
+            previews.forEach(({ url }) => URL.revokeObjectURL(url))
+        }
+    }, [data.gallery_images])
 
     const submit = (e) => {
         e.preventDefault()
@@ -392,6 +408,87 @@ export default function Edit({
 
                             </div>
                         )}
+
+                        <div className="space-y-3">
+                            <div className="space-y-2">
+                                <Label htmlFor="gallery_images">
+                                    Images supplémentaires (5 maximum)
+                                </Label>
+                                <Input
+                                    id="gallery_images"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/jpg,image/webp"
+                                    multiple
+                                    onChange={(event) =>
+                                        setData(
+                                            'gallery_images',
+                                            Array.from(event.target.files ?? [])
+                                        )
+                                    }
+                                />
+                                <p className="text-sm text-muted-foreground">
+                                    JPG, PNG ou WebP — 2 Mo maximum par image.
+                                </p>
+                                {errors.gallery_images && (
+                                    <p role="alert" className="text-sm text-red-500">
+                                        {errors.gallery_images}
+                                    </p>
+                                )}
+                                {Object.entries(errors)
+                                    .filter(([field]) => field.startsWith('gallery_images.'))
+                                    .map(([field, message]) => (
+                                        <p key={field} role="alert" className="text-sm text-red-500">
+                                            {message}
+                                        </p>
+                                    ))}
+                            </div>
+
+                            {(product.gallery_images ?? []).length > 0 && (
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                    {(product.gallery_images ?? []).map((image) => {
+                                        const isRemoved = data.gallery_images_to_remove.includes(image)
+
+                                        return (
+                                            <div key={image} className="space-y-2">
+                                                <img
+                                                    src={`/storage/${image}`}
+                                                    alt={`${product.name} — image de galerie`}
+                                                    className={`aspect-square w-full rounded-lg object-cover ${isRemoved ? 'opacity-40' : ''}`}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    aria-pressed={isRemoved}
+                                                    className="min-h-11 w-full rounded-md border px-3 text-sm font-medium hover:bg-muted"
+                                                    onClick={() =>
+                                                        setData(
+                                                            'gallery_images_to_remove',
+                                                            isRemoved
+                                                                ? data.gallery_images_to_remove.filter((path) => path !== image)
+                                                                : [...data.gallery_images_to_remove, image]
+                                                        )
+                                                    }
+                                                >
+                                                    {isRemoved ? 'Conserver cette image' : 'Retirer cette image'}
+                                                </button>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            )}
+
+                            {galleryPreviews.length > 0 && (
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                    {galleryPreviews.map(({ fileName, url }) => (
+                                        <img
+                                            key={`${fileName}-${url}`}
+                                            src={url}
+                                            alt={`Aperçu : ${fileName}`}
+                                            className="aspect-square w-full rounded-lg object-cover"
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </div>
 
                         {}
                         {progress && (

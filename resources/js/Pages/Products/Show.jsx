@@ -47,6 +47,13 @@ export default function Show({
 
     const { addToCart, cartItems } = useCart()
     const [cartMessage, setCartMessage] = useState('')
+    const productImages = [
+        product.image,
+        ...(product.gallery_images ?? []),
+    ].filter((image, index, images) => image && images.indexOf(image) === index)
+    const [selectedImage, setSelectedImage] = useState(
+        productImages[0] ?? null
+    )
 
     const [favorite, setFavorite] = useState(
         isFavorite
@@ -73,6 +80,10 @@ export default function Show({
 
         return () => window.clearTimeout(timeoutId)
     }, [cartMessage])
+
+    useEffect(() => {
+        setSelectedImage(productImages[0] ?? null)
+    }, [product.id])
 
     const reviewForm = useForm({
         rating: 0,
@@ -291,10 +302,11 @@ export default function Show({
                         <div className="grid md:grid-cols-2">
 
                             {/* Image */}
-                            <div className="relative min-h-[400px] bg-muted overflow-hidden">
-                                {product.image ? (
+                            <div className="space-y-3">
+                            <div className="relative aspect-square min-h-[320px] overflow-hidden bg-muted sm:min-h-[400px]">
+                                {selectedImage ? (
                                     <img
-                                        src={`/storage/${product.image}`}
+                                        src={`/storage/${selectedImage}`}
                                         alt={
                                             product.name
                                         }
@@ -309,6 +321,31 @@ export default function Show({
                                     </div>
                                 )}
                                 <div className="absolute inset-0 ring-1 ring-inset ring-black/5" />
+                            </div>
+                            {productImages.length > 1 && (
+                                <div className="flex gap-3 overflow-x-auto pb-1" role="group" aria-label="Images du produit">
+                                    {productImages.map((image, index) => (
+                                        <button
+                                            key={image}
+                                            type="button"
+                                            onClick={() => setSelectedImage(image)}
+                                            aria-label={`Afficher l’image ${index + 1} sur ${productImages.length}`}
+                                            aria-pressed={selectedImage === image}
+                                            className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-20 sm:w-20 ${selectedImage === image ? 'border-primary' : 'border-transparent'}`}
+                                        >
+                                            <img
+                                                src={`/storage/${image}`}
+                                                alt=""
+                                                width="160"
+                                                height="160"
+                                                loading="lazy"
+                                                decoding="async"
+                                                className="h-full w-full object-cover"
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                             </div>
 
                             {/* Informations */}

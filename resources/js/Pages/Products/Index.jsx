@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import { Heart, Sparkles, Search } from 'lucide-react'
+import { useState } from 'react'
 
 import PublicLayout from '@/layouts/PublicLayout'
 
@@ -20,6 +21,7 @@ export default function Index({
 }) {
     const { auth } = usePage().props
     const user = auth?.user
+    const [isLoading, setIsLoading] = useState(false)
 
     const isFavorite = (productId) => {
         return favoriteProductIds.includes(Number(productId))
@@ -61,9 +63,11 @@ export default function Index({
         const search = formData.get('search');
         const category = formData.get('category');
 
+        setIsLoading(true)
         router.get(route('products.index'), { search, category }, {
             preserveState: true,
-            replace: true
+            replace: true,
+            onFinish: () => setIsLoading(false),
         });
     }
 
@@ -155,7 +159,30 @@ export default function Index({
                 <p className="sr-only" aria-live="polite">
                     {products.total} produit{products.total === 1 ? '' : 's'} trouvé{products.total === 1 ? '' : 's'}.
                 </p>
-                {products.data.length > 0 ? (
+                {isLoading ? (
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        aria-busy="true"
+                        className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+                    >
+                        <span className="sr-only">Chargement des produits…</span>
+                        {Array.from({ length: 8 }, (_, index) => (
+                            <div
+                                key={index}
+                                aria-hidden="true"
+                                className="animate-pulse overflow-hidden rounded-xl border bg-card"
+                            >
+                                <div className="aspect-square bg-muted" />
+                                <div className="space-y-3 p-3 sm:p-5">
+                                    <div className="h-4 w-3/4 rounded bg-muted" />
+                                    <div className="h-5 w-1/2 rounded bg-muted" />
+                                    <div className="h-10 rounded bg-muted" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : products.data.length > 0 ? (
                     <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                         {products.data.map(
                             (product) => (
@@ -293,6 +320,8 @@ export default function Index({
                                 <Link
                                     key={index}
                                     href={link.url}
+                                    onStart={() => setIsLoading(true)}
+                                    onFinish={() => setIsLoading(false)}
                                     aria-label={link.label.includes('Previous') ? 'Page précédente' : link.label.includes('Next') ? 'Page suivante' : `Page ${link.label}`}
                                     aria-current={link.active ? 'page' : undefined}
                                     className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-4 py-2 text-sm transition-all ${

@@ -129,6 +129,11 @@ class ProductController extends Controller
                     );
         }
 
+        $validated['gallery_images'] = collect(
+            $request->file('gallery_images', [])
+        )->map(fn ($image) => $image->store('products', 'public'))
+            ->all();
+
         $validated['created_by'] =
             auth()->id();
 
@@ -165,6 +170,15 @@ class ProductController extends Controller
         Product $product
     ) {
         $validated = $request->validated();
+        $currentGalleryImages = $product->gallery_images ?? [];
+        $imagesToRemove = array_intersect(
+            $validated['gallery_images_to_remove'] ?? [],
+            $currentGalleryImages
+        );
+        $galleryImages = array_values(array_diff(
+            $currentGalleryImages,
+            $imagesToRemove
+        ));
 
         if ($request->hasFile('image')) {
 
@@ -183,9 +197,20 @@ class ProductController extends Controller
                     );
         }
 
+        foreach ($request->file('gallery_images', []) as $image) {
+            $galleryImages[] = $image->store('products', 'public');
+        }
+
+        $validated['gallery_images'] = $galleryImages;
+        unset($validated['gallery_images_to_remove']);
+
         $product->update(
             $validated
         );
+
+        foreach ($imagesToRemove as $image) {
+            Storage::disk('public')->delete($image);
+        }
 
         return redirect()
             ->route('admin.products.index')

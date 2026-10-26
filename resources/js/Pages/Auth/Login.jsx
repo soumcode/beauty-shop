@@ -26,32 +26,32 @@ export default function Login({ status, canResetPassword }) {
             <Head title="Connexion" />
 
             <div>
-                <p className="text-xs font-medium tracking-wide text-slate-500">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">
                     Heureux de vous revoir
                 </p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">
+                <h1 className="mt-1 font-heading text-3xl font-semibold tracking-tight text-foreground">
                     Connectez-vous
                 </h1>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     Accédez à votre espace et retrouvez vos produits préférés.
                 </p>
 
                 {status && (
-                    <div className="mt-5 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
+                    <div role="status" className="mt-5 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm font-medium text-foreground">
                         {status}
                     </div>
                 )}
 
                 <form onSubmit={submit} className="mt-7 flex flex-col gap-5">
                     <div>
-                        <InputLabel htmlFor="email" value="Adresse e-mail" className="text-xs font-medium text-slate-700" />
+                        <InputLabel htmlFor="email" value="Adresse e-mail" className="text-xs font-medium text-foreground" />
 
                         <TextInput
                             id="email"
                             type="email"
                             name="email"
                             value={data.email}
-                            className="mt-2 block w-full rounded-lg border-0 bg-rose-50/80 px-4 py-3 text-sm text-slate-900 shadow-none placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-brand-coral/50"
+                            className="mt-2 block min-h-11 w-full rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
                             autoComplete="username"
                             isFocused={true}
                             placeholder="vous@exemple.com"
@@ -64,11 +64,11 @@ export default function Login({ status, canResetPassword }) {
 
                     <div>
                         <div className="flex items-center justify-between gap-3">
-                            <InputLabel htmlFor="password" value="Mot de passe" className="text-xs font-medium text-slate-700" />
+                            <InputLabel htmlFor="password" value="Mot de passe" className="text-xs font-medium text-foreground" />
                             {canResetPassword && (
                                 <Link
                                     href={route('password.request')}
-                                    className="text-xs text-slate-500 transition hover:text-brand-coral focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+                                    className="text-xs text-primary underline-offset-4 transition hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     Mot de passe oublié ?
                                 </Link>
@@ -79,7 +79,7 @@ export default function Login({ status, canResetPassword }) {
                             type="password"
                             name="password"
                             value={data.password}
-                            className="mt-2 block w-full rounded-lg border-0 bg-rose-50/80 px-4 py-3 text-sm text-slate-900 shadow-none focus:bg-white focus:ring-2 focus:ring-brand-coral/50"
+                            className="mt-2 block min-h-11 w-full rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground shadow-none focus:ring-2 focus:ring-ring"
                             autoComplete="current-password"
                             required
                             onChange={(e) => setData('password', e.target.value)}
@@ -87,17 +87,17 @@ export default function Login({ status, canResetPassword }) {
                         <InputError message={errors.password} className="mt-1.5" />
                     </div>
 
-                    <label className="flex items-center gap-2.5 text-sm text-slate-600">
+                    <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
                         <Checkbox
                             name="remember"
                             checked={data.remember}
-                            className="rounded border-slate-300 text-brand-coral focus:ring-brand-coral"
+                            className="rounded border-input text-primary focus:ring-ring"
                             onChange={(e) => setData('remember', e.target.checked)}
                         />
                         Rester connecté
                     </label>
 
-                    <PrimaryButton disabled={processing} className="mt-1 w-full rounded-full py-3 text-xs">
+                    <PrimaryButton disabled={processing} className="mt-1 min-h-12 w-full rounded-full py-3 text-sm">
                         {processing ? 'Connexion en cours...' : 'Se connecter'}
                         {!processing && (
                             <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -106,11 +106,11 @@ export default function Login({ status, canResetPassword }) {
                         )}
                     </PrimaryButton>
 
-                    <p className="pt-1 text-center text-xs text-slate-500">
+                    <p className="pt-1 text-center text-xs text-muted-foreground">
                         Pas encore de compte ?{' '}
                         <Link
                             href={route('register')}
-                            className="font-medium text-brand-coral hover:text-brand-coral/80 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+                            className="font-semibold text-primary hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             Créez-en un
                         </Link>

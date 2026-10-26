@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateProductRequest extends FormRequest
 {
@@ -22,6 +25,49 @@ class UpdateProductRequest extends FormRequest
             'stock' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:active,inactive'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'gallery_images' => ['nullable', 'array', 'max:5'],
+            'gallery_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'gallery_images_to_remove' => ['nullable', 'array'],
+            'gallery_images_to_remove.*' => [
+                'string',
+                'distinct',
+                Rule::in($this->route('product')?->gallery_images ?? []),
+            ],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $product = $this->route('product');
+
+                if (! $product instanceof Product) {
+                    return;
+                }
+
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $currentImages = $product->gallery_images ?? [];
+                $imagesToRemove = $this->input('gallery_images_to_remove', []) ?? [];
+                $newImages = $this->file('gallery_images', []) ?? [];
+
+                if (! is_array($imagesToRemove) || ! is_array($newImages)) {
+                    return;
+                }
+
+                $imagesToRemove = array_intersect($imagesToRemove, $currentImages);
+                $newImageCount = count($newImages);
+
+                if (count($currentImages) - count($imagesToRemove) + $newImageCount > 5) {
+                    $validator->errors()->add(
+                        'gallery_images',
+                        'La galerie peut contenir jusqu’à cinq images supplémentaires.'
+                    );
+                }
+            },
         ];
     }
 
@@ -45,6 +91,11 @@ class UpdateProductRequest extends FormRequest
             'image.image' => 'Le fichier doit être une image.',
             'image.mimes' => 'L\'image doit être au format jpeg, png, jpg ou webp.',
             'image.max' => 'L\'image ne doit pas dépasser 2 Mo.',
+            'gallery_images.max' => 'Vous pouvez ajouter jusqu’à cinq images supplémentaires.',
+            'gallery_images.*.image' => 'Chaque fichier supplémentaire doit être une image.',
+            'gallery_images.*.mimes' => 'Les images doivent être au format jpeg, png, jpg ou webp.',
+            'gallery_images.*.max' => 'Chaque image ne doit pas dépasser 2 Mo.',
+            'gallery_images_to_remove.*.in' => 'Cette image ne peut pas être supprimée de cette galerie.',
         ];
     }
 }

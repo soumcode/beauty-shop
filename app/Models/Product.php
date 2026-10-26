@@ -18,8 +18,16 @@ class Product extends Model
         'price',
         'stock',
         'image',
+        'gallery_images',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'gallery_images' => 'array',
+        ];
+    }
 
     public function category()
     {

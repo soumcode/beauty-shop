@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { Link } from '@inertiajs/react';
 
 export default function GuestLayout({ children }) {
     return (
@@ -6,25 +6,29 @@ export default function GuestLayout({ children }) {
             <div className="grid min-h-[calc(100dvh-0.75rem)] overflow-hidden rounded-[1.25rem] bg-background shadow-2xl shadow-black/10 sm:min-h-[calc(100dvh-1rem)] lg:grid-cols-[1.2fr_0.8fr]">
                 <main className="flex items-center justify-center px-5 py-8 sm:px-10 sm:py-12 lg:px-12 xl:px-20">
                     <div className="w-full max-w-[26rem] rounded-2xl bg-card p-6 sm:p-9 lg:shadow-[0_18px_55px_rgba(0,0,0,0.05)]">
-                        <div className="mb-8 flex items-center gap-3">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                                <Sparkles aria-hidden="true" className="h-5 w-5" />
+                        <Link href={route('home')} className="mb-8 flex w-fit items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <img
+                                src="/images/luxury-beautyshop-gold-emblem.png"
+                                alt=""
+                                width="44"
+                                height="44"
+                                className="h-11 w-11 rounded-full border border-primary/20 object-cover"
+                            />
+                            <span className="font-heading text-xl font-semibold tracking-tight text-foreground">
+                                Beauty Shop
                             </span>
-                            <span className="text-lg font-semibold tracking-tight text-foreground">
-                                Beauty <span className="text-primary">Shop</span>
-                            </span>
-                        </div>
+                        </Link>
                         {children}
                     </div>
                 </main>
 
-                <aside className="relative hidden items-center justify-center overflow-hidden bg-muted/50 px-8 py-12 lg:flex">
+                <aside className="relative hidden items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_35%,_rgba(201,160,96,0.20),_transparent_42%),linear-gradient(145deg,_#fffaf2,_#f5ecde)] px-8 py-12 lg:flex">
                     <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full border border-white/70" />
                     <div className="absolute -bottom-36 -left-20 h-80 w-80 rounded-full border border-white/70" />
                     <div className="relative z-10 flex max-w-lg flex-col items-center text-center">
                         <svg
                             aria-label="Illustration d'une cliente avec son panier de beauté"
-                            className="mb-7 w-full max-w-[34rem]"
+                            className="mb-7 w-full max-w-[34rem] grayscale sepia-[0.18]"
                             fill="none"
                             role="img"
                             viewBox="0 0 560 440"
@@ -58,12 +62,18 @@ export default function GuestLayout({ children }) {
                             <path d="m82 333 8 17 16 7-16 7-8 17-7-17-17-7 17-7 7-17Z" fill="#F4775E" />
                             <circle cx="307" cy="322" r="5" fill="#F4775E" />
                         </svg>
-                        <p className="text-2xl font-semibold tracking-tight text-foreground xl:text-3xl">
+                        <p className="font-heading text-2xl font-semibold tracking-tight text-[#2d1b12] xl:text-3xl">
                             Votre rituel beauté commence ici
                         </p>
                         <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                            Retrouvez vos essentiels préférés et prenez soin de vous, chaque jour.
+                            Une sélection beauté pensée pour accompagner votre routine, chaque jour.
                         </p>
+                        <Link
+                            href={route('products.index')}
+                            className="mt-6 inline-flex min-h-11 items-center rounded-full border border-primary/30 bg-white/70 px-5 text-sm font-semibold text-[#5d421f] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            Découvrir la boutique
+                        </Link>
                     </div>
                 </aside>
             </div>

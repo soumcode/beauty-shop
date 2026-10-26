@@ -35,6 +35,7 @@ test('product details show available recommendations from the same category', fu
         ...$productAttributes,
         'category_id' => $category->id,
         'slug' => 'serum-eclat',
+        'gallery_images' => ['products/serum-detail.jpg'],
     ]);
 
     $recommendation = Product::create([
@@ -62,6 +63,7 @@ test('product details show available recommendations from the same category', fu
     $this->get(route('products.show', $product))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
+            ->where('product.gallery_images.0', 'products/serum-detail.jpg')
             ->has('relatedProducts', 1)
             ->where('relatedProducts.0.id', $recommendation->id));
 });

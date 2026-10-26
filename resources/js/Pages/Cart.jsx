@@ -150,10 +150,11 @@ export default function Cart() {
                                                                 type="button"
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                className="h-8 w-8"
+                                                                className="h-11 w-11"
                                                                 onClick={() => decreaseQuantity(item.id)}
+                                                                aria-label={`Diminuer la quantité de ${item.name}`}
                                                             >
-                                                                <Minus className="h-3 w-3" />
+                                                                <Minus className="h-4 w-4" />
                                                             </Button>
                                                             <span className="w-10 text-center font-bold text-sm">
                                                                 {quantity}
@@ -162,19 +163,20 @@ export default function Cart() {
                                                                 type="button"
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                className="h-8 w-8"
+                                                                className="h-11 w-11"
                                                                 onClick={() => increaseQuantity(item.id)}
                                                                 disabled={isAtStockLimit || isOutOfStock}
+                                                                aria-label={`Augmenter la quantité de ${item.name}`}
                                                             >
-                                                                <Plus className="h-3 w-3" />
+                                                                <Plus className="h-4 w-4" />
                                                             </Button>
                                                         </div>
                                                         <Button
                                                             type="button"
                                                             variant="ghost"
-                                                            size="sm"
-                                                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                                            className="min-h-11 text-destructive hover:text-destructive hover:bg-destructive/10"
                                                             onClick={() => removeFromCart(item.id)}
+                                                            aria-label={`Supprimer ${item.name} du panier`}
                                                         >
                                                             <Trash2 className="mr-2 h-4 w-4" />
                                                             Supprimer
