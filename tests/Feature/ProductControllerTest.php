@@ -1,7 +1,67 @@
 <?php
 
-test('example', function () {
+use App\Models\Category;
+use App\Models\Product;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('the homepage is available', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200);
+});
+
+test('product details show available recommendations from the same category', function () {
+    $category = Category::create([
+        'name' => 'Soins visage',
+        'slug' => 'soins-visage',
+        'is_active' => true,
+    ]);
+
+    $otherCategory = Category::create([
+        'name' => 'Parfums',
+        'slug' => 'parfums',
+        'is_active' => true,
+    ]);
+
+    $productAttributes = [
+        'name' => 'Sérum éclat',
+        'description' => 'Sérum de test',
+        'price' => 5000,
+        'stock' => 3,
+        'status' => 'active',
+    ];
+
+    $product = Product::create([
+        ...$productAttributes,
+        'category_id' => $category->id,
+        'slug' => 'serum-eclat',
+    ]);
+
+    $recommendation = Product::create([
+        ...$productAttributes,
+        'category_id' => $category->id,
+        'name' => 'Crème hydratante',
+        'slug' => 'creme-hydratante',
+    ]);
+
+    Product::create([
+        ...$productAttributes,
+        'category_id' => $otherCategory->id,
+        'name' => 'Parfum floral',
+        'slug' => 'parfum-floral',
+    ]);
+
+    Product::create([
+        ...$productAttributes,
+        'category_id' => $category->id,
+        'name' => 'Soin épuisé',
+        'slug' => 'soin-epuise',
+        'stock' => 0,
+    ]);
+
+    $this->get(route('products.show', $product))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('relatedProducts', 1)
+            ->where('relatedProducts.0.id', $recommendation->id));
 });

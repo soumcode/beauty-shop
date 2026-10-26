@@ -40,6 +40,7 @@ export default function Show({
     reviewCount = 0,
     canReview = false,
     userReview = null,
+    relatedProducts = [],
 }) {
     const { auth } = usePage().props
     const user = auth?.user
@@ -456,6 +457,50 @@ export default function Show({
                             </CardContent>
                         </div>
                     </article>
+
+                    {relatedProducts.length > 0 && (
+                        <section aria-labelledby="related-products-heading" className="mt-12">
+                            <div className="mb-6">
+                                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+                                    À découvrir aussi
+                                </p>
+                                <h2 id="related-products-heading" className="mt-2 font-heading text-2xl text-[#2d1b12] sm:text-3xl">
+                                    Dans la même collection
+                                </h2>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+                                {relatedProducts.map((relatedProduct) => (
+                                    <article key={relatedProduct.id} className="overflow-hidden rounded-2xl border border-primary/10 bg-background shadow-sm transition-shadow hover:shadow-lg">
+                                        <Link href={route('products.show', relatedProduct.slug)} className="block">
+                                            {relatedProduct.image ? (
+                                                <img
+                                                    src={`/storage/${relatedProduct.image}`}
+                                                    alt={relatedProduct.name}
+                                                    width="600"
+                                                    height="600"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="aspect-square w-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="flex aspect-square items-center justify-center bg-primary/5 text-sm text-muted-foreground">
+                                                    Image bientôt disponible
+                                                </div>
+                                            )}
+                                            <div className="space-y-2 p-4">
+                                                <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-foreground sm:text-base">
+                                                    {relatedProduct.name}
+                                                </h3>
+                                                <p className="font-bold text-foreground">
+                                                    {Number(relatedProduct.price).toLocaleString('fr-FR')} FCFA
+                                                </p>
+                                            </div>
+                                        </Link>
+                                    </article>
+                                ))}
+                            </div>
+                        </section>
+                    )}
 
                     {/* Avis */}
                     <div className="mt-16">

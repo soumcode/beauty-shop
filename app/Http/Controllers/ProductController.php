@@ -57,7 +57,7 @@ class ProductController extends Controller
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             })
             ->when($category, function ($query, $category) {
@@ -108,6 +108,21 @@ class ProductController extends Controller
                     ->with('user:id,name');
             },
         ]);
+
+        $relatedProducts = Product::query()
+            ->where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->where('status', 'active')
+            ->where('stock', '>', 0)
+            ->latest()
+            ->limit(4)
+            ->get([
+                'id',
+                'name',
+                'slug',
+                'price',
+                'image',
+            ]);
 
         $isFavorite = auth()->check()
             ? auth()->user()
@@ -161,6 +176,7 @@ class ProductController extends Controller
 
         return Inertia::render('Products/Show', [
             'product' => $product,
+            'relatedProducts' => $relatedProducts,
             'isFavorite' => $isFavorite,
             'reviews' => $product->reviews,
             'averageRating' => $averageRating,
