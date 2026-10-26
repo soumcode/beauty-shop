@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react'
-import { ArrowLeft, Printer } from 'lucide-react'
+import { ArrowLeft, FileDown, Printer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const formatAmount = (amount) =>
@@ -40,10 +40,21 @@ export default function Receipt({ order }) {
                             Retour à la commande
                         </Link>
                     </Button>
-                    <Button onClick={() => window.print()} className="min-h-11">
-                        <Printer className="mr-2 h-4 w-4" />
-                        Imprimer / enregistrer en PDF
-                    </Button>
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <Button variant="outline" asChild className="min-h-11">
+                            <a
+                                href={route('client.orders.receipt.download', order.id)}
+                                download
+                            >
+                                <FileDown className="mr-2 h-4 w-4" />
+                                Télécharger le PDF
+                            </a>
+                        </Button>
+                        <Button onClick={() => window.print()} className="min-h-11">
+                            <Printer className="mr-2 h-4 w-4" />
+                            Imprimer
+                        </Button>
+                    </div>
                 </div>
 
                 <article className="rounded-lg border bg-background p-6 shadow-sm sm:p-10 print:border-0 print:p-0 print:shadow-none">

@@ -146,6 +146,11 @@ Route::middleware('auth')->group(function () {
         'receipt',
     ])->name('client.orders.receipt');
 
+    Route::get('/mes-commandes/{order}/recu/pdf', [
+        ClientOrderController::class,
+        'downloadReceipt',
+    ])->name('client.orders.receipt.download');
+
     Route::get('/mes-commandes/{order}', [
         ClientOrderController::class,
         'show',

@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
+use App\Services\OrderReceiptPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class OrderController extends Controller
 {
@@ -68,6 +70,22 @@ class OrderController extends Controller
 
         return Inertia::render('Client/Orders/Receipt', [
             'order' => $order,
+        ]);
+    }
+
+    public function downloadReceipt(Order $order, OrderReceiptPdf $receiptPdf): HttpResponse
+    {
+        $this->authorize('view', $order);
+
+        $order->load('items.product');
+        $pdf = $receiptPdf->generate($order);
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="recu-commande-'.$order->id.'.pdf"',
+            'Content-Length' => (string) strlen($pdf),
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
