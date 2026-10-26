@@ -387,11 +387,11 @@ export default function Checkout({
 
                 {/* Titre */}
                 <div>
-                    <h1 className="text-3xl font-bold">
+                    <h1 className="text-2xl font-bold sm:text-3xl">
                         Passer la commande
                     </h1>
 
-                    <p className="text-muted-foreground">
+                    <p className="text-sm text-muted-foreground sm:text-base">
                         Vérifiez vos informations avant de
                         confirmer votre commande.
                     </p>
@@ -990,6 +990,7 @@ export default function Checkout({
                                             <Button
                                                 type="button"
                                                 variant="outline"
+                                                className="shrink-0"
                                                 onClick={
                                                     applyPromotion
                                                 }

@@ -239,7 +239,7 @@ export default function Show({
             />
 
             <main className="min-h-screen bg-muted/30">
-                <div className="mx-auto max-w-6xl px-6 py-10">
+                <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
 
                     {/* Retour */}
                     <Button
@@ -331,7 +331,7 @@ export default function Show({
 
                                 </div>
 
-                                <h1 className="text-4xl font-heading font-extrabold tracking-tight">
+                                <h1 className="text-3xl font-heading font-extrabold tracking-tight sm:text-4xl">
                                     {product.name}
                                 </h1>
 
@@ -391,7 +391,7 @@ export default function Show({
                                 </div>
 
                                 <Button
-                                    className="mt-10 w-full md:w-auto h-14 px-10 text-lg font-bold shadow-lg shadow-primary/20 transition-all hover:scale-105 hover:bg-primary/90"
+                                    className="mt-8 h-12 w-full px-6 text-base font-bold shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:bg-primary/90 sm:mt-10 sm:h-14 sm:w-auto sm:px-10 sm:text-lg"
                                     disabled={
                                         !isAvailable
                                     }
