@@ -633,14 +633,9 @@ export default function Show({
                             </Card>
 
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
-
-        </div>
     )
 }
 

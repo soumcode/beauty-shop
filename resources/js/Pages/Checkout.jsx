@@ -361,7 +361,7 @@ export default function Checkout({
 
                         </CardContent>
                     </Card>
-                </div}
+                </div>
             </>
         )
     }
@@ -395,7 +395,7 @@ export default function Checkout({
                         Vérifiez vos informations avant de
                         confirmer votre commande.
                     </p>
-                </div}
+                </div>
 
                 <form
                     onSubmit={submit}

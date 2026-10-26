@@ -1,4 +1,4 @@
-export default function PrimaryButton({
+export function Button({
     className = '',
     disabled,
     children,
@@ -17,4 +17,8 @@ export default function PrimaryButton({
             {children}
         </button>
     );
+}
+
+export default function PrimaryButton(props) {
+    return <Button {...props} />
 }
