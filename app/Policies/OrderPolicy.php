@@ -40,6 +40,6 @@ class OrderPolicy
     {
         return ($user->role ?? 'client') === 'client'
             && $order->user_id === $user->id
-            && in_array($order->status, ['pending', 'confirmed', 'preparing', 'ready'], true);
+            && in_array($order->status, ['pending'], true);
     }
 }

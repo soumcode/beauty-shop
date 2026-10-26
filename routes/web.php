@@ -46,6 +46,10 @@ Route::post(
     [GeniusPayWebhookController::class, 'handle']
 )->middleware('throttle:10,1')->name('geniuspay.webhook');
 
+Route::post(
+    '/webhook/geniuspay',
+    [GeniusPayWebhookController::class, 'handle']
+)->middleware('throttle:10,1');
 
 Route::get('/paiement/succes', function () {
     return redirect()->route('client.orders.index', [

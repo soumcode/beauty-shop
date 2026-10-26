@@ -18,9 +18,6 @@ class OrderController extends Controller
      */
     private const CANCELLABLE_STATUSES = [
         'pending',
-        'confirmed',
-        'preparing',
-        'ready',
     ];
 
     public function index(Request $request)

@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreOrderRequest;
+use App\Mail\OrderConfirmedMail;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Product;
-use App\Mail\OrderConfirmedMail;
-use Illuminate\Support\Facades\Mail;
-
+use App\Models\Promotion;
+use App\Services\GeniusPayService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -276,12 +277,20 @@ class CheckoutController extends Controller
                 } catch (\Throwable $paymentException) {
                     report($paymentException);
                     $this->cancelUnpaidOrder($order);
-                    throw $paymentException;
+
+                    return redirect()->route('checkout')->withErrors([
+                        'payment' => 'Le paiement n’a pas été effectué.',
+                    ]);
                 }
             }
 
-            // Send confirmation email for non-online or successful setup
-            Mail::to(auth()->user()->email)->send(new OrderConfirmedMail($order));
+            // Send confirmation email for non-online or successful setup.
+            // An email failure must not cancel the confirmed order.
+            try {
+                Mail::to(auth()->user()->email)->send(new OrderConfirmedMail($order));
+            } catch (\Throwable $mailException) {
+                report($mailException);
+            }
 
             return redirect()->route('orders.confirmation', $order);
         } catch (\Throwable $exception) {
