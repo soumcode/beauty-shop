@@ -259,34 +259,29 @@ export default function Dashboard({
                     </div>
                 </section>
 
-                {/* Montant des commandes livrées */}
+                {/* Ventes sur les commandes livrées */}
 
-                <Card>
-
-                    <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-
-                        <div>
-
-                            <p className="text-sm text-muted-foreground">
-                                Montant des commandes livrées
-                            </p>
-
-                            <p className="mt-1 text-3xl font-bold">
-                                {Number(
-                                    statistics.deliveredAmount
-                                ).toLocaleString(
-                                    'fr-FR'
-                                )}{' '}
-                                FCFA
-                            </p>
-
-                        </div>
-
-                        <CheckCircle className="h-10 w-10 text-muted-foreground" />
-
-                    </CardContent>
-
-                </Card>
+                <section className="grid gap-4 sm:grid-cols-3">
+                    {[
+                        ['Ventes livrées aujourd’hui', statistics.deliveredSalesToday],
+                        ['Ventes livrées ce mois', statistics.deliveredSalesThisMonth],
+                        ['Montant total livré', statistics.deliveredAmount],
+                    ].map(([title, amount]) => (
+                        <Card key={title}>
+                            <CardContent className="flex items-center justify-between gap-4 p-6">
+                                <div>
+                                    <p className="text-sm text-muted-foreground">
+                                        {title}
+                                    </p>
+                                    <p className="mt-1 text-2xl font-bold">
+                                        {Number(amount).toLocaleString('fr-FR')} FCFA
+                                    </p>
+                                </div>
+                                <CheckCircle className="h-8 w-8 shrink-0 text-muted-foreground" />
+                            </CardContent>
+                        </Card>
+                    ))}
+                </section>
 
                 {/* État des commandes */}
 

@@ -12,6 +12,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $today = now();
+        $todayStart = $today->copy()->startOfDay();
+        $monthStart = $today->copy()->startOfMonth();
+        $monthEnd = $today->copy()->endOfMonth();
+
         $statistics = [
             // Vue générale
             'products' => Product::count(),
@@ -89,6 +94,20 @@ class DashboardController extends Controller
                 'status',
                 'delivered'
             )->sum('total'),
+
+            'deliveredSalesToday' => (float) Order::where('status', 'delivered')
+                ->whereHas('statusHistories', function ($query) use ($todayStart, $today): void {
+                    $query->where('status', 'delivered')
+                        ->whereBetween('created_at', [$todayStart, $today]);
+                })
+                ->sum('total'),
+
+            'deliveredSalesThisMonth' => (float) Order::where('status', 'delivered')
+                ->whereHas('statusHistories', function ($query) use ($monthStart, $monthEnd): void {
+                    $query->where('status', 'delivered')
+                        ->whereBetween('created_at', [$monthStart, $monthEnd]);
+                })
+                ->sum('total'),
         ];
 
         $recentOrders = Order::with([
