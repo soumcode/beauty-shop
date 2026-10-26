@@ -54,7 +54,7 @@ export default function Welcome({ categories = [], featuredProducts = [], review
                                         </Link>
                                     </Button>
                                     <Button asChild variant="outline" size="lg" className="h-12 px-6 text-base font-semibold sm:h-14 sm:px-8 sm:text-lg">
-                                        <Link href={route('products.index', { sort: 'top-rated' })}>
+                                        <Link href={route('products.index', { sort: 'top_rated' })}>
                                             Les incontournables
                                         </Link>
                                     </Button>

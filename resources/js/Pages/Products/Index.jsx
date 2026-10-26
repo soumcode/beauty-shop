@@ -62,9 +62,12 @@ export default function Index({
         const formData = new FormData(e.currentTarget);
         const search = formData.get('search');
         const category = formData.get('category');
+        const min_price = formData.get('min_price');
+        const max_price = formData.get('max_price');
+        const sort = formData.get('sort');
 
         setIsLoading(true)
-        router.get(route('products.index'), { search, category }, {
+        router.get(route('products.index'), { search, category, min_price, max_price, sort }, {
             preserveState: true,
             replace: true,
             onFinish: () => setIsLoading(false),
@@ -106,10 +109,11 @@ export default function Index({
                 <Card className="mb-12 border-primary/10 shadow-sm transition-all hover:shadow-md">
                     <CardContent className="pt-6">
                         <form
+                            key={`${filters.search ?? ''}|${filters.category ?? ''}|${filters.min_price ?? ''}|${filters.max_price ?? ''}|${filters.sort ?? 'newest'}`}
                             onSubmit={handleSearch}
-                            className="flex flex-col gap-3 sm:gap-4 md:flex-row"
+                            className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-5"
                         >
-                            <div className="relative flex-1">
+                            <div className="relative md:col-span-2 lg:col-span-2">
                                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <label htmlFor="product-search" className="sr-only">Rechercher un produit</label>
                                 <Input
@@ -148,7 +152,40 @@ export default function Index({
                                 )}
                             </select>
 
-                            <Button type="submit" className="min-h-11 px-8 font-semibold shadow-sm shadow-primary/20 transition-all hover:shadow-md">
+                            <Input
+                                name="min_price"
+                                type="number"
+                                min="0"
+                                inputMode="numeric"
+                                aria-label="Prix minimum en FCFA"
+                                placeholder="Prix minimum"
+                                defaultValue={filters.min_price ?? ''}
+                            />
+
+                            <Input
+                                name="max_price"
+                                type="number"
+                                min="0"
+                                inputMode="numeric"
+                                aria-label="Prix maximum en FCFA"
+                                placeholder="Prix maximum"
+                                defaultValue={filters.max_price ?? ''}
+                            />
+
+                            <label htmlFor="product-sort" className="sr-only">Trier les produits</label>
+                            <select
+                                id="product-sort"
+                                name="sort"
+                                defaultValue={filters.sort ?? 'newest'}
+                                className="h-11 rounded-md border bg-background px-3 focus:ring-primary"
+                            >
+                                <option value="newest">Plus récents</option>
+                                <option value="price_asc">Prix croissant</option>
+                                <option value="price_desc">Prix décroissant</option>
+                                <option value="top_rated">Mieux notés</option>
+                            </select>
+
+                            <Button type="submit" className="min-h-11 px-8 font-semibold shadow-sm shadow-primary/20 transition-all hover:shadow-md md:col-span-2 lg:col-span-5">
                                 Rechercher
                             </Button>
                         </form>

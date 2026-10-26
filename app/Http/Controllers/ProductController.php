@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ProductController extends Controller
@@ -48,25 +49,56 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
-        $search = $request->input('search');
-        $category = $request->input('category');
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0', 'gte:min_price'],
+            'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc', 'top_rated'])],
+        ], [
+            'search.max' => 'La recherche ne peut pas dépasser 120 caractères.',
+            'category.exists' => 'La catégorie sélectionnée est invalide.',
+            'min_price.numeric' => 'Le prix minimum doit être un nombre.',
+            'min_price.min' => 'Le prix minimum ne peut pas être négatif.',
+            'max_price.numeric' => 'Le prix maximum doit être un nombre.',
+            'max_price.min' => 'Le prix maximum ne peut pas être négatif.',
+            'max_price.gte' => 'Le prix maximum doit être supérieur ou égal au prix minimum.',
+            'sort' => 'Le tri sélectionné est invalide.',
+        ]);
 
         $products = Product::with('category')
             ->where('status', 'active')
             ->where('stock', '>', 0)
-            ->when($search, function ($query, $search) {
+            ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                         ->orWhere('description', 'like', "%{$search}%");
                 });
             })
-            ->when($category, function ($query, $category) {
-                $query->where(
-                    'category_id',
-                    $category
-                );
+            ->when($filters['category'] ?? null, function ($query, $category) {
+                $query->where('category_id', $category);
             })
-            ->latest()
+            ->when(
+                $filters['min_price'] ?? null,
+                fn ($query, $price) => $query->where('price', '>=', $price)
+            )
+            ->when(
+                $filters['max_price'] ?? null,
+                fn ($query, $price) => $query->where('price', '<=', $price)
+            )
+            ->when(
+                ($filters['sort'] ?? 'newest') === 'top_rated',
+                fn ($query) => $query->withAvg('reviews', 'rating')
+            )
+            ->when(
+                ($filters['sort'] ?? 'newest') === 'price_asc',
+                fn ($query) => $query->orderBy('price')->orderByDesc('created_at'),
+                fn ($query) => match ($filters['sort'] ?? 'newest') {
+                    'price_desc' => $query->orderByDesc('price')->orderByDesc('created_at'),
+                    'top_rated' => $query->orderByDesc('reviews_avg_rating')->orderByDesc('created_at'),
+                    default => $query->latest(),
+                }
+            )
             ->paginate(12)
             ->withQueryString();
 
@@ -87,8 +119,11 @@ class ProductController extends Controller
             'products' => $products,
             'categories' => $categories,
             'filters' => [
-                'search' => $search,
-                'category' => $category,
+                'search' => $filters['search'] ?? '',
+                'category' => $filters['category'] ?? '',
+                'min_price' => $filters['min_price'] ?? '',
+                'max_price' => $filters['max_price'] ?? '',
+                'sort' => $filters['sort'] ?? 'newest',
             ],
             'favoriteProductIds' => $favoriteProductIds,
         ]);
