@@ -73,30 +73,30 @@ export default function Index({
             {/* Page Header */}
             <div className="border-b bg-background relative overflow-hidden">
                 <div className="absolute right-0 top-0 h-64 w-64 translate-x-1/3 -translate-y-1/3 rounded-full bg-primary/10 blur-3xl" />
-                <div className="relative mx-auto max-w-7xl px-6 py-12">
+                <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
                     <div className="flex flex-col gap-2">
                         <Badge variant="outline" className="w-fit px-3 py-0.5 text-xs font-medium border-primary/30 text-primary bg-primary/5">
                             <Sparkles className="mr-1 h-3 w-3" />
                             Collection Exclusive
                         </Badge>
-                        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+                        <h1 className="text-3xl font-heading font-bold tracking-tight sm:text-5xl">
                             L'art de la <span className="text-primary">Beauté</span>
                         </h1>
-                        <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
+                        <p className="mt-3 max-w-2xl text-base text-muted-foreground sm:text-lg">
                             Explorez notre sélection rigoureuse de produits premium conçus pour révéler votre éclat naturel.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div className="mx-auto max-w-7xl px-6 py-12">
+            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
 
                 {/* Filters Card */}
                 <Card className="mb-12 border-primary/10 shadow-sm transition-all hover:shadow-md">
                     <CardContent className="pt-6">
                         <form
                             onSubmit={handleSearch}
-                            className="flex flex-col gap-4 md:flex-row"
+                            className="flex flex-col gap-3 sm:gap-4 md:flex-row"
                         >
                             <div className="relative flex-1">
                                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -133,7 +133,7 @@ export default function Index({
                                 )}
                             </select>
 
-                            <Button type="submit" className="px-8 font-semibold shadow-sm shadow-primary/20">
+                            <Button type="submit" className="px-8 font-semibold shadow-sm shadow-primary/20 transition-all hover:shadow-md">
                                 Rechercher
                             </Button>
                         </form>
@@ -142,12 +142,12 @@ export default function Index({
 
                 {/* Products Grid */}
                 {products.data.length > 0 ? (
-                    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                         {products.data.map(
                             (product) => (
                                 <article
                                     key={product.id}
-                                    className="group overflow-hidden border-border transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-1"
+                                    className="group overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-1"
                                 >
                                     <div className="relative aspect-square bg-muted overflow-hidden">
                                         {product.image ? (
@@ -167,7 +167,7 @@ export default function Index({
                                                 type="button"
                                                 variant="secondary"
                                                 size="icon"
-                                                className="absolute right-3 top-3 rounded-full shadow-md backdrop-blur-sm bg-white/80 dark:bg-zinc-900/80 transition-all hover:scale-110"
+                                                className="absolute right-2 top-2 h-8 w-8 rounded-full shadow-md backdrop-blur-sm bg-white/80 dark:bg-zinc-900/80 transition-all hover:scale-110"
                                                 onClick={() =>
                                                     toggleFavorite(
                                                         product
@@ -189,7 +189,7 @@ export default function Index({
                                                     }
                                                 >
                                                 <Heart
-                                                    className={`h-5 w-5 transition-colors ${
+                                                    className={`h-4 w-4 transition-colors ${
                                                         isFavorite(
                                                             product.id
                                                         )
@@ -201,30 +201,30 @@ export default function Index({
                                         )}
                                     </div>
 
-                                    <CardContent className="p-6">
-                                        <div className="mb-3 flex items-center justify-between gap-2">
-                                            <Badge variant="secondary" className="font-medium">
+                                    <CardContent className="p-3 sm:p-5">
+                                        <div className="mb-2 flex items-center justify-between gap-2">
+                                            <Badge variant="secondary" className="max-w-[55%] truncate px-2 py-0.5 text-[10px] sm:text-xs">
                                                 {
                                                     product.category?.name
                                                 }
                                             </Badge>
 
                                             {product.stock > 0 ? (
-                                                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                                                <Badge className="border-green-500/20 bg-green-500/10 px-1.5 py-0.5 text-[10px] text-green-600 dark:text-green-400 sm:text-[11px]">
                                                     En stock
-                                                                </Badge>
+                                                </Badge>
                                             ) : (
-                                                <Badge variant="destructive">
+                                                <Badge variant="destructive" className="px-1.5 py-0.5 text-[10px] sm:text-[11px]">
                                                     Rupture
                                                 </Badge>
                                             )}
                                         </div>
 
-                                        <h2 className="text-lg font-bold leading-tight group-hover:text-primary transition-colors">
+                                        <h2 className="text-sm font-heading font-bold leading-tight group-hover:text-primary transition-colors sm:text-lg">
                                             {product.name}
                                         </h2>
 
-                                        <p className="mt-2 text-2xl font-extrabold text-foreground">
+                                        <p className="mt-2 text-base font-extrabold text-foreground sm:text-2xl">
                                             {Number(
                                                 product.price
                                             ).toLocaleString(
@@ -235,7 +235,7 @@ export default function Index({
 
                                         <Button
                                             asChild
-                                            className="mt-6 w-full py-6 text-base font-semibold shadow-sm transition-all hover:shadow-lg"
+                                            className="mt-4 h-10 w-full text-sm font-semibold shadow-sm transition-all hover:shadow-lg hover:bg-primary/90 sm:mt-6 sm:h-12 sm:text-base"
                                         >
                                             <Link
                                                 href={route(

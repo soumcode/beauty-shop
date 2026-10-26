@@ -249,175 +249,122 @@ export default function Index({
                             </div>
                         </form>
 
-                        <div className="overflow-x-auto">
+                        <div className="hidden md:block">
+                            <div className="overflow-x-auto">
+                                <table className="w-full">
+                                    <thead>
+                                        <tr className="border-b text-left">
+                                            <th className="p-3">Sélection</th>
+                                            <th className="p-3">Commande</th>
+                                            <th className="p-3">Client</th>
+                                            <th className="p-3">Zone de livraison</th>
+                                            <th className="p-3">Total</th>
+                                            <th className="p-3">Statut</th>
+                                            <th className="p-3">Date</th>
+                                            <th className="p-3">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {orders.data.length > 0 ? (
+                                            orders.data.map((order) => (
+                                                <tr key={order.id} className="border-b">
+                                                    <td className="p-3">
+                                                        <input
+                                                            type="checkbox"
+                                                            aria-label={`Sélectionner la commande ${order.id}`}
+                                                            checked={assignmentData.order_ids.includes(order.id)}
+                                                            disabled={order.status !== 'ready'}
+                                                            onChange={() => toggleOrderSelection(order.id)}
+                                                        />
+                                                    </td>
+                                                    <td className="p-3 font-medium">#{order.id}</td>
+                                                    <td className="p-3">
+                                                        <div>
+                                                            <p className="font-medium">{order.user?.name}</p>
+                                                            <p className="text-sm text-muted-foreground">{order.user?.email}</p>
+                                                        </div>
+                                                    </td>
+                                                    <td className="p-3">
+                                                        <p className="font-medium">{order.delivery_commune ?? order.delivery_city ?? 'Zone inconnue'}</p>
+                                                        <p className="text-sm text-muted-foreground">{order.delivery_quartier ?? 'Quartier non renseigné'}</p>
+                                                    </td>
+                                                    <td className="p-3">
+                                                        {Number(order.total).toLocaleString('fr-FR')} FCFA
+                                                    </td>
+                                                    <td className="p-3">
+                                                        <Badge variant={getStatusVariant(order.status)}>
+                                                            {statusOptions[order.status]}
+                                                        </Badge>
+                                                    </td>
+                                                    <td className="p-3">
+                                                        {new Date(order.created_at).toLocaleDateString('fr-FR')}
+                                                    </td>
+                                                    <td className="p-3">
+                                                        <Button variant="outline" asChild>
+                                                            <Link href={route('admin.orders.show', order.id)}>
+                                                                Voir
+                                                            </Link>
+                                                        </Button>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        ) : (
+                                            <tr>
+                                                <td colSpan="8" className="p-8 text-center text-muted-foreground">
+                                                    Aucune commande trouvée.
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
 
-                            <table className="w-full">
-
-                                <thead>
-
-                                    <tr className="border-b text-left">
-
-                                        <th className="p-3">
-                                            Sélection
-                                        </th>
-
-                                        <th className="p-3">
-                                            Commande
-                                        </th>
-
-                                        <th className="p-3">
-                                            Client
-                                        </th>
-
-                                        <th className="p-3">
-                                            Zone de livraison
-                                        </th>
-
-                                        <th className="p-3">
-                                            Total
-                                        </th>
-
-                                        <th className="p-3">
-                                            Statut
-                                        </th>
-
-                                        <th className="p-3">
-                                            Date
-                                        </th>
-
-                                        <th className="p-3">
-                                            Action
-                                        </th>
-
-                                    </tr>
-
-                                </thead>
-
-                                <tbody>
-
-                                    {orders.data.length > 0 ? (
-                                        orders.data.map(
-                                            (order) => (
-                                                <tr
-                                                    key={
-                                                        order.id
-                                                    }
-                                                    className="border-b"
-                                                >
-
-                                                <td className="p-3">
+                        <div className="space-y-3 md:hidden">
+                            {orders.data.length > 0 ? (
+                                orders.data.map((order) => (
+                                    <Card key={order.id} className="border-primary/10">
+                                        <CardContent className="space-y-3 p-4">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="flex items-center gap-3">
                                                     <input
                                                         type="checkbox"
                                                         aria-label={`Sélectionner la commande ${order.id}`}
                                                         checked={assignmentData.order_ids.includes(order.id)}
                                                         disabled={order.status !== 'ready'}
-                                                        onChange={() =>
-                                                            toggleOrderSelection(order.id)
-                                                        }
+                                                        onChange={() => toggleOrderSelection(order.id)}
                                                     />
-                                                </td>
-
-                                                <td className="p-3 font-medium">
-                                                    #{order.id}
-                                                </td>
-
-                                                <td className="p-3">
                                                     <div>
-                                                        <p className="font-medium">
-                                                            {order.user?.name}
-                                                        </p>
-
-                                                        <p className="text-sm text-muted-foreground">
-                                                            {order.user?.email}
-                                                        </p>
+                                                        <p className="font-semibold">Commande #{order.id}</p>
+                                                        <p className="text-xs text-muted-foreground">{new Date(order.created_at).toLocaleDateString('fr-FR')}</p>
                                                     </div>
-                                                </td>
+                                                </div>
+                                                <Badge variant={getStatusVariant(order.status)}>
+                                                    {statusOptions[order.status]}
+                                                </Badge>
+                                            </div>
 
-                                                <td className="p-3">
-                                                    <p className="font-medium">
-                                                        {order.delivery_commune ??
-                                                            order.delivery_city ??
-                                                            'Zone inconnue'}
-                                                    </p>
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {order.delivery_quartier ??
-                                                            'Quartier non renseigné'}
-                                                    </p>
-                                                </td>
+                                            <div className="space-y-1 text-sm text-muted-foreground">
+                                                <p><span className="font-medium text-foreground">Client :</span> {order.user?.name}</p>
+                                                <p><span className="font-medium text-foreground">Zone :</span> {order.delivery_commune ?? order.delivery_city ?? 'Zone inconnue'} / {order.delivery_quartier ?? 'Quartier non renseigné'}</p>
+                                                <p><span className="font-medium text-foreground">Total :</span> {Number(order.total).toLocaleString('fr-FR')} FCFA</p>
+                                            </div>
 
-                                                <td className="p-3">
-                                                    {Number(
-                                                        order.total
-                                                    ).toLocaleString(
-                                                        'fr-FR'
-                                                    )}{' '}
-                                                    FCFA
-                                                </td>
-
-                                                    <td className="p-3">
-
-                                                        <Badge
-                                                            variant={getStatusVariant(
-                                                                order.status
-                                                            )}
-                                                        >
-                                                            {
-                                                                statusOptions[
-                                                                    order
-                                                                        .status
-                                                                ]
-                                                            }
-                                                        </Badge>
-
-                                                    </td>
-
-                                                    <td className="p-3">
-                                                        {new Date(
-                                                            order.created_at
-                                                        ).toLocaleDateString(
-                                                            'fr-FR'
-                                                        )}
-                                                    </td>
-
-                                                    <td className="p-3">
-
-                                                        <Button
-                                                            variant="outline"
-                                                            asChild
-                                                        >
-
-                                                            <Link
-                                                                href={route(
-                                                                    'admin.orders.show',
-                                                                    order.id
-                                                                )}
-                                                            >
-                                                                Voir
-                                                            </Link>
-
-                                                        </Button>
-
-                                                    </td>
-
-                                                </tr>
-                                            )
-                                        )
-                                    ) : (
-                                        <tr>
-                                            <td
-                                                colSpan="8"
-                                                className="p-8 text-center text-muted-foreground"
-                                            >
-                                                Aucune commande
-                                                trouvée.
-                                            </td>
-                                        </tr>
-                                    )}
-
-                                </tbody>
-
-                            </table>
-
+                                            <Button variant="outline" asChild className="w-full">
+                                                <Link href={route('admin.orders.show', order.id)}>
+                                                    Voir la commande
+                                                </Link>
+                                            </Button>
+                                        </CardContent>
+                                    </Card>
+                                ))
+                            ) : (
+                                <Card>
+                                    <CardContent className="p-6 text-center text-sm text-muted-foreground">
+                                        Aucune commande trouvée.
+                                    </CardContent>
+                                </Card>
+                            )}
                         </div>
 
                         {}
