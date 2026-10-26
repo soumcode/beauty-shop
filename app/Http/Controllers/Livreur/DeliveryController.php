@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Livreur;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OrderStatusUpdatedMail;
 use App\Models\Delivery;
+use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 
 class DeliveryController extends Controller
@@ -157,11 +160,11 @@ class DeliveryController extends Controller
         $newDeliveryStatus =
             $validated['status'];
 
-        DB::transaction(
+        $order = DB::transaction(
             function () use (
                 $delivery,
                 $newDeliveryStatus
-            ) {
+            ): Order {
                 $delivery->load('order');
 
                 $order = $delivery->order;
@@ -225,8 +228,16 @@ class DeliveryController extends Controller
                         ),
                     ]);
                 }
+
+                return $order;
             }
         );
+
+        if (in_array($order->status, ['out_for_delivery', 'delivered'], true)) {
+            $order->loadMissing('user');
+            Mail::to($order->user->email)
+                ->queue((new OrderStatusUpdatedMail($order, $order->status))->afterCommit());
+        }
 
         return back()->with(
             'success',

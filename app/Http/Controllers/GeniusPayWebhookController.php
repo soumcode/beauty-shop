@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\PaymentReceivedMail;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
@@ -9,6 +10,7 @@ use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class GeniusPayWebhookController extends Controller
 {
@@ -196,6 +198,9 @@ class GeniusPayWebhookController extends Controller
                         $lockedPayment,
                         $order
                     );
+                    $order->loadMissing('user');
+                    Mail::to($order->user->email)
+                        ->queue((new PaymentReceivedMail($order))->afterCommit());
 
                     break;
 

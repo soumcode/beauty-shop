@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OrderStatusUpdatedMail;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class DeliveryStatusTest extends TestCase
@@ -67,6 +69,8 @@ class DeliveryStatusTest extends TestCase
 
     public function test_driver_can_mark_delivery_as_out_for_delivery(): void
     {
+        Mail::fake();
+
         $driver = User::factory()->create([
             'role' => 'livreur',
         ]);
@@ -122,10 +126,14 @@ class DeliveryStatusTest extends TestCase
             'id' => $order->id,
             'status' => 'out_for_delivery',
         ]);
+        Mail::assertQueued(OrderStatusUpdatedMail::class, fn (OrderStatusUpdatedMail $mail): bool => $mail->order->is($order)
+            && $mail->newStatus === 'out_for_delivery');
     }
 
     public function test_driver_can_mark_delivery_as_delivered(): void
     {
+        Mail::fake();
+
         $driver = User::factory()->create([
             'role' => 'livreur',
         ]);
@@ -181,6 +189,8 @@ class DeliveryStatusTest extends TestCase
             'id' => $order->id,
             'status' => 'delivered',
         ]);
+        Mail::assertQueued(OrderStatusUpdatedMail::class, fn (OrderStatusUpdatedMail $mail): bool => $mail->order->is($order)
+            && $mail->newStatus === 'delivered');
     }
 
     public function test_driver_cannot_skip_delivery_statuses(): void
