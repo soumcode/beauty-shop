@@ -24,9 +24,9 @@ class UpdateProductRequest extends FormRequest
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:active,inactive'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'dimensions:max_width=5000,max_height=5000', 'max:2048'],
             'gallery_images' => ['nullable', 'array', 'max:5'],
-            'gallery_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'gallery_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'dimensions:max_width=5000,max_height=5000', 'max:2048'],
             'gallery_images_to_remove' => ['nullable', 'array'],
             'gallery_images_to_remove.*' => [
                 'string',
@@ -91,9 +91,11 @@ class UpdateProductRequest extends FormRequest
             'image.image' => 'Le fichier doit être une image.',
             'image.mimes' => 'L\'image doit être au format jpeg, png, jpg ou webp.',
             'image.max' => 'L\'image ne doit pas dépasser 2 Mo.',
+            'image.dimensions' => 'Les dimensions de l’image ne doivent pas dépasser 5 000 × 5 000 pixels.',
             'gallery_images.max' => 'Vous pouvez ajouter jusqu’à cinq images supplémentaires.',
             'gallery_images.*.image' => 'Chaque fichier supplémentaire doit être une image.',
             'gallery_images.*.mimes' => 'Les images doivent être au format jpeg, png, jpg ou webp.',
+            'gallery_images.*.dimensions' => 'Les dimensions d’une image ne doivent pas dépasser 5 000 × 5 000 pixels.',
             'gallery_images.*.max' => 'Chaque image ne doit pas dépasser 2 Mo.',
             'gallery_images_to_remove.*.in' => 'Cette image ne peut pas être supprimée de cette galerie.',
         ];

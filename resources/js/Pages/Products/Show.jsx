@@ -41,7 +41,39 @@ export default function Show({
     canReview = false,
     userReview = null,
     relatedProducts = [],
+    seo,
 }) {
+    const structuredProduct = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: seo.description,
+        sku: String(product.id),
+        ...(product.category?.name ? { category: product.category.name } : {}),
+        image: seo.image ? [seo.image] : undefined,
+        brand: {
+            '@type': 'Brand',
+            name: 'Beauty Shop',
+        },
+        offers: {
+            '@type': 'Offer',
+            url: seo.url,
+            priceCurrency: 'XOF',
+            price: Number(product.price).toFixed(0),
+            availability: product.stock > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+        },
+        ...(reviewCount > 0 ? {
+            aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: Number(averageRating).toFixed(1),
+                reviewCount,
+            },
+        } : {}),
+    }
+
     const { auth } = usePage().props
     const user = auth?.user
 
@@ -270,12 +302,26 @@ export default function Show({
     return (
         <>
             <Head
-                title={`${product.name} - Beauty Shop`}
+                title={product.name}
                 meta={{
-                    description: product.description || `Découvrez ${product.name}, disponible chez Beauty Shop. Livraison rapide à Abidjan.`,
+                    description: seo.description,
                     keywords: `${product.category?.name}, cosmétiques, beauté, luxe, Abidjan, ${product.name}`,
+                    'og:type': 'product',
+                    'og:site_name': 'Beauty Shop',
+                    'og:title': product.name,
+                    'og:description': seo.description,
+                    'og:url': seo.url,
+                    ...(seo.image ? { 'og:image': seo.image } : {}),
                 }}
-            />
+            >
+                <link rel="canonical" href={seo.url} />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(structuredProduct).replace(/</g, '\\u003c'),
+                    }}
+                />
+            </Head>
 
             <main className="min-h-screen bg-muted/30">
                 <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
@@ -515,6 +561,8 @@ export default function Show({
                                                     alt={relatedProduct.name}
                                                     width="600"
                                                     height="600"
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     loading="lazy"
                                                     decoding="async"
                                                     className="aspect-square w-full object-cover"

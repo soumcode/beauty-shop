@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductImageProcessor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -115,23 +116,17 @@ class ProductController extends Controller
         );
     }
 
-    public function store(StoreProductRequest $request)
+    public function store(StoreProductRequest $request, ProductImageProcessor $imageProcessor)
     {
         $validated = $request->validated();
 
         if ($request->hasFile('image')) {
-            $validated['image'] =
-                $request
-                    ->file('image')
-                    ->store(
-                        'products',
-                        'public'
-                    );
+            $validated['image'] = $imageProcessor->storeAsWebp($request->file('image'));
         }
 
         $validated['gallery_images'] = collect(
             $request->file('gallery_images', [])
-        )->map(fn ($image) => $image->store('products', 'public'))
+        )->map(fn ($image) => $imageProcessor->storeAsWebp($image))
             ->all();
 
         $validated['created_by'] =
@@ -167,7 +162,8 @@ class ProductController extends Controller
 
     public function update(
         UpdateProductRequest $request,
-        Product $product
+        Product $product,
+        ProductImageProcessor $imageProcessor,
     ) {
         $validated = $request->validated();
         $currentGalleryImages = $product->gallery_images ?? [];
@@ -180,25 +176,14 @@ class ProductController extends Controller
             $imagesToRemove
         ));
 
+        $previousImage = $product->image;
+
         if ($request->hasFile('image')) {
-
-            if ($product->image) {
-                Storage::disk('public')->delete(
-                    $product->image
-                );
-            }
-
-            $validated['image'] =
-                $request
-                    ->file('image')
-                    ->store(
-                        'products',
-                        'public'
-                    );
+            $validated['image'] = $imageProcessor->storeAsWebp($request->file('image'));
         }
 
         foreach ($request->file('gallery_images', []) as $image) {
-            $galleryImages[] = $image->store('products', 'public');
+            $galleryImages[] = $imageProcessor->storeAsWebp($image);
         }
 
         $validated['gallery_images'] = $galleryImages;
@@ -207,6 +192,10 @@ class ProductController extends Controller
         $product->update(
             $validated
         );
+
+        if ($request->hasFile('image') && $previousImage) {
+            Storage::disk('public')->delete($previousImage);
+        }
 
         foreach ($imagesToRemove as $image) {
             Storage::disk('public')->delete($image);

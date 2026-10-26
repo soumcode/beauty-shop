@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCategoryRequest;
 use App\Http\Requests\Admin\UpdateCategoryRequest;
 use App\Models\Category;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class CategoryController extends Controller
@@ -29,6 +30,7 @@ class CategoryController extends Controller
         $validated = $request->validated();
 
         Category::create($validated);
+        Cache::forget('public.active_categories');
 
         return redirect()
             ->route('admin.categories.index')
@@ -47,6 +49,7 @@ class CategoryController extends Controller
         $validated = $request->validated();
 
         $category->update($validated);
+        Cache::forget('public.active_categories');
 
         return redirect()
             ->route('admin.categories.index')
@@ -56,6 +59,7 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $category->delete();
+        Cache::forget('public.active_categories');
 
         return redirect()
             ->route('admin.categories.index')

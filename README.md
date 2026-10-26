@@ -42,7 +42,7 @@ Les accès sont protégés selon le rôle du compte : client, administrateur ou 
 
 ## Prérequis
 
-- PHP 8.4+ avec les extensions requises par Laravel.
+- PHP 8.4+ avec les extensions requises par Laravel, notamment GD compilé avec le support WebP.
 - [Composer](https://getcomposer.org/).
 - [Node.js et npm](https://nodejs.org/).
 - SQLite pour la configuration par défaut, ou un serveur MySQL/PostgreSQL.
@@ -86,6 +86,31 @@ Pour compiler les ressources frontend :
 ```bash
 npm run build
 ```
+
+## Déploiement et optimisation
+
+Avant toute migration sur une installation SQLite existante, sauvegardez la base :
+
+```bash
+cp database/database.sqlite database/database.sqlite.bak
+```
+
+Puis, depuis la racine du projet :
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan storage:link
+php artisan migrate --force
+php artisan optimize
+```
+
+Configurez `APP_URL` avec l’URL publique HTTPS du site. Le sitemap `/sitemap.xml` et
+`/robots.txt` utilisent cette adresse pour publier le lien absolu du sitemap. Les
+images produit téléversées sont converties en WebP par GD ; l’extension PHP GD doit
+donc être activée avec le support WebP sur PHP-FPM et dans la CLI. Aucun nouveau
+paramètre `.env` n’est requis.
 
 ## Configuration des e-mails et des paiements
 

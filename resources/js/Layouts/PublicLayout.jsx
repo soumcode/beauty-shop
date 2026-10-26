@@ -63,8 +63,10 @@ export default function PublicLayout({ children }) {
                         onClick={() => setMobileMenuOpen(false)}
                     >
                         <img
-                            src="/images/luxury-beautyshop-gold-emblem.png"
+                            src="/images/luxury-beautyshop-gold-emblem.webp"
                             alt="Emblème Beauty Shop"
+                            width="512"
+                            height="512"
                             className="h-9 w-9 rounded-full border border-primary/30 bg-white/60 object-cover shadow-sm"
                         />
                         <span className="font-heading tracking-wide text-[#2d1b12]">Beauty Shop</span>

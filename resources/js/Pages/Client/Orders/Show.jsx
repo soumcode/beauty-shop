@@ -164,6 +164,10 @@ export default function Show({ order }) {
                                                         alt={
                                                             item.product.name
                                                         }
+                                                        width="96"
+                                                        height="96"
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         className="h-full w-full object-cover"
                                                     />
                                                 ) : (

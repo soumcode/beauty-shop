@@ -22,6 +22,7 @@ use App\Http\Controllers\Livreur\DashboardController as LivreurDashboardControll
 use App\Http\Controllers\Livreur\DeliveryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController as AuthProfileController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -39,6 +40,9 @@ Route::get('/produits/{product:slug}', [
     ProductController::class,
     'show',
 ])->name('products.show');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::get('/panier', fn () => Inertia::render('Cart'))
     ->name('cart.index');

@@ -77,9 +77,11 @@ export default function Index({
     return (
         <>
         <Head
-            title="Nos produits - Beauty Shop"
+            title="Nos produits"
             meta={{
-                description: 'Parcourez les soins et produits de beauté Beauty Shop, sélectionnés pour votre routine à Abidjan.',
+                description: 'Parcourez le catalogue de soins et produits de beauté Beauty Shop à Abidjan. Filtrez par catégorie, prix et avis.',
+                'og:type': 'website',
+                'og:site_name': 'Beauty Shop',
             }}
         />
         <main className="min-h-screen bg-muted/30">

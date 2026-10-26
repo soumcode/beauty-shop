@@ -9,13 +9,11 @@
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <meta name="description" content="Découvrez les soins et produits beauté de Beauty Shop à Abidjan. Parcourez le catalogue et commandez en ligne.">
+        <meta property="og:site_name" content="Beauty Shop">
+        <meta name="twitter:card" content="summary_large_image">
 
-        
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        
+        <title inertia>{{ config('app.name', 'Beauty Shop') }}</title>
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])

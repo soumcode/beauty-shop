@@ -21,10 +21,12 @@ export default function Welcome({ categories = [], featuredProducts = [], review
     return (
         <>
             <Head
-                title="Beauty Shop - Éclat & Luxe | Cosmétiques Premium à Abidjan"
+                title="Beauté, soin et élégance à Abidjan"
                 meta={{
-                    description: 'Découvrez Beauty Shop, l’excellence du soin et de la beauté à Abidjan. Produits premium, livraison rapide et routine beauté inspirée du luxe.',
+                    description: 'Découvrez une sélection de soins et produits beauté chez Beauty Shop à Abidjan. Parcourez le catalogue et commandez en ligne.',
                     keywords: 'beauté, cosmétiques, luxe, Abidjan, soins visage, produits premium, boutique beauté Côte d’Ivoire',
+                    'og:type': 'website',
+                    'og:site_name': 'Beauty Shop',
                 }}
             />
             <main className="relative min-h-screen bg-transparent text-foreground selection:bg-primary selection:text-primary-foreground">
@@ -79,7 +81,7 @@ export default function Welcome({ categories = [], featuredProducts = [], review
                                                 <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">À découvrir</p>
                                                 <h2 className="mt-2 font-heading text-3xl text-[#2d1b12]">Collection beauté</h2>
                                             </div>
-                                            <img src="/images/luxury-beautyshop-gold-emblem.png" alt="Logo Beauty Shop" className="h-14 w-14 rounded-full border border-primary/20 bg-white/90 object-cover" />
+                                            <img src="/images/luxury-beautyshop-gold-emblem.webp" alt="Logo Beauty Shop" width="512" height="512" className="h-14 w-14 rounded-full border border-primary/20 bg-white/90 object-cover" />
                                         </div>
 
                                         <div className="mt-6 rounded-[1.5rem] bg-white p-3 shadow-sm">
@@ -93,6 +95,9 @@ export default function Welcome({ categories = [], featuredProducts = [], review
                                                             <img
                                                                 src={`/storage/${featuredProducts[0].image}`}
                                                                 alt={featuredProducts[0].name}
+                                                                width="600"
+                                                                height="600"
+                                                                fetchPriority="high"
                                                                 className="mt-4 h-48 w-full rounded-[1.25rem] object-cover"
                                                             />
                                                         ) : (
@@ -171,7 +176,7 @@ export default function Welcome({ categories = [], featuredProducts = [], review
                                 <article key={product.id} className="overflow-hidden rounded-[1.6rem] border border-primary/10 bg-white shadow-sm transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg">
                                     <Link href={route('products.show', product.slug)} className="block overflow-hidden">
                                         {product.image ? (
-                                            <img src={`/storage/${product.image}`} alt={product.name} loading="lazy" className="h-52 w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
+                                            <img src={`/storage/${product.image}`} alt={product.name} width="600" height="600" loading="lazy" decoding="async" className="h-52 w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
                                         ) : (
                                             <div className="flex h-52 items-center justify-center bg-[linear-gradient(135deg,_rgba(227,200,141,0.22),_rgba(255,255,255,0.8))]">
                                                 <Sparkles className="h-10 w-10 text-primary" aria-hidden="true" />
@@ -266,7 +271,7 @@ export default function Welcome({ categories = [], featuredProducts = [], review
                     <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-3">
                         <div>
                             <div className="flex items-center gap-3">
-                                <img src="/images/luxury-beautyshop-gold-emblem.png" alt="Beauty Shop" className="h-10 w-10 rounded-full border border-primary/20 object-cover" />
+                                <img src="/images/luxury-beautyshop-gold-emblem.webp" alt="Beauty Shop" width="512" height="512" className="h-10 w-10 rounded-full border border-primary/20 object-cover" />
                                 <span className="font-heading text-2xl text-[#2d1b12]">Beauty Shop</span>
                             </div>
                             <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">

@@ -49,6 +49,52 @@ test('admin can create a product with additional gallery images', function () {
     Storage::disk('public')->assertExists($product->gallery_images[1]);
 });
 
+test('admin product images are converted to resized WebP files', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create(['role' => 'admin']);
+    $category = createProductGalleryCategory();
+
+    $this->actingAs($admin)
+        ->post(route('admin.products.store'), [
+            ...productGalleryPayload($category),
+            'image' => UploadedFile::fake()->image('main.jpg', 1800, 900),
+            'gallery_images' => [
+                UploadedFile::fake()->image('gallery.png', 64, 64),
+            ],
+        ])
+        ->assertRedirect(route('admin.products.index'));
+
+    $product = Product::query()->where('slug', 'serum-eclat')->firstOrFail();
+
+    expect($product->image)->toEndWith('.webp')
+        ->and($product->gallery_images[0])->toEndWith('.webp');
+
+    foreach ([$product->image, $product->gallery_images[0]] as $imagePath) {
+        $imageContents = Storage::disk('public')->get($imagePath);
+        $imageInfo = getimagesizefromstring($imageContents);
+
+        expect($imageInfo['mime'])->toBe('image/webp')
+            ->and(max($imageInfo[0], $imageInfo[1]))->toBeLessThanOrEqual(1600);
+    }
+});
+
+test('admin cannot upload product images above the maximum dimensions', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create(['role' => 'admin']);
+    $category = createProductGalleryCategory();
+
+    $this->actingAs($admin)
+        ->post(route('admin.products.store'), [
+            ...productGalleryPayload($category),
+            'image' => UploadedFile::fake()->image('oversized.jpg', 5001, 10),
+        ])
+        ->assertSessionHasErrors([
+            'image' => 'Les dimensions de l’image ne doivent pas dépasser 5 000 × 5 000 pixels.',
+        ]);
+
+    expect(Product::query()->where('slug', 'serum-eclat')->exists())->toBeFalse();
+});
+
 test('admin can remove and add images in an existing product gallery', function () {
     Storage::fake('public');
     $admin = User::factory()->create(['role' => 'admin']);

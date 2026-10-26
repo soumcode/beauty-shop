@@ -6,7 +6,10 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -15,10 +18,7 @@ class ProductController extends Controller
     public function home()
     {
         return Inertia::render('Welcome', [
-            'categories' => Category::query()
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get(['id', 'name', 'description']),
+            'categories' => $this->publicCategories(),
             'featuredProducts' => Product::query()
                 ->with('category:id,name')
                 ->where('status', 'active')
@@ -102,9 +102,7 @@ class ProductController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        $categories = Category::where('is_active', true)
-            ->orderBy('name')
-            ->get();
+        $categories = $this->publicCategories();
 
         $favoriteProductIds = auth()->check()
             ? auth()->user()
@@ -135,14 +133,19 @@ class ProductController extends Controller
             abort(404);
         }
 
-        $product->load([
-            'category',
-            'reviews' => function ($query) {
-                $query
-                    ->latest()
-                    ->with('user:id,name');
-            },
-        ]);
+        $product = Product::query()
+            ->whereKey($product->getKey())
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->with([
+                'category',
+                'reviews' => function ($query) {
+                    $query
+                        ->latest()
+                        ->with('user:id,name');
+                },
+            ])
+            ->firstOrFail();
 
         $relatedProducts = Product::query()
             ->where('category_id', $product->category_id)
@@ -166,14 +169,8 @@ class ProductController extends Controller
                 ->exists()
             : false;
 
-        $averageRating = $product->reviews()
-            ->avg('rating');
-
-        $averageRating = $averageRating
-            ? round((float) $averageRating, 1)
-            : 0;
-
-        $reviewCount = $product->reviews()->count();
+        $averageRating = round((float) ($product->reviews_avg_rating ?? 0), 1);
+        $reviewCount = (int) $product->reviews_count;
 
         $canReview = false;
         $userReview = null;
@@ -207,10 +204,18 @@ class ProductController extends Controller
             if ($userReview) {
                 $canReview = false;
             }
+
         }
 
         return Inertia::render('Products/Show', [
             'product' => $product,
+            'seo' => [
+                'description' => Str::limit(strip_tags(
+                    $product->description ?: "Découvrez {$product->name} chez Beauty Shop à Abidjan."
+                ), 160),
+                'url' => route('products.show', $product->slug),
+                'image' => $product->image ? asset('storage/'.$product->image) : null,
+            ],
             'relatedProducts' => $relatedProducts,
             'isFavorite' => $isFavorite,
             'reviews' => $product->reviews,
@@ -219,5 +224,15 @@ class ProductController extends Controller
             'canReview' => $canReview,
             'userReview' => $userReview,
         ]);
+    }
+
+    private function publicCategories(): Collection
+    {
+        return Cache::remember('public.active_categories', now()->addHour(), function () {
+            return Category::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'description']);
+        });
     }
 }

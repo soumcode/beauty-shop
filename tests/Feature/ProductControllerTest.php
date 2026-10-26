@@ -2,12 +2,39 @@
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the homepage is available', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200);
+});
+
+test('public category cache is refreshed when an admin updates a category', function () {
+    Cache::flush();
+    $category = Category::create([
+        'name' => 'Soins visage',
+        'slug' => 'soins-visage',
+        'is_active' => true,
+    ]);
+
+    $this->get('/')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('categories.0.name', 'Soins visage'));
+
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->put(route('admin.categories.update', $category), [
+            'name' => 'Soins visage et corps',
+            'description' => 'Sélection complète',
+            'is_active' => false,
+        ])
+        ->assertRedirect(route('admin.categories.index'));
+
+    $this->get('/')
+        ->assertInertia(fn (Assert $page) => $page
+            ->missing('categories.0'));
 });
 
 test('product details show available recommendations from the same category', function () {
@@ -64,6 +91,8 @@ test('product details show available recommendations from the same category', fu
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('product.gallery_images.0', 'products/serum-detail.jpg')
+            ->where('seo.url', route('products.show', $product->slug))
+            ->where('seo.description', 'Sérum de test')
             ->has('relatedProducts', 1)
             ->where('relatedProducts.0.id', $recommendation->id));
 });

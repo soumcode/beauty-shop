@@ -8,7 +8,7 @@ export default function GuestLayout({ children }) {
                     <div className="w-full max-w-[26rem] rounded-2xl bg-card p-6 sm:p-9 lg:shadow-[0_18px_55px_rgba(0,0,0,0.05)]">
                         <Link href={route('home')} className="mb-8 flex w-fit items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <img
-                                src="/images/luxury-beautyshop-gold-emblem.png"
+                                src="/images/luxury-beautyshop-gold-emblem.webp"
                                 alt=""
                                 width="44"
                                 height="44"
