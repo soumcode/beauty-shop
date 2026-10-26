@@ -10,10 +10,12 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -21,12 +23,108 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('search');
-        $status = $request->input('status');
-        $zone = $request->input('zone');
+        $filters = $this->validatedFilters($request);
 
-        $orders = Order::with('user')
-            ->when($search, function ($query, $search) {
+        $orders = $this->ordersQuery($filters['search'], $filters['status'], $filters['zone'])
+            ->with('user')
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('Admin/Orders/Index', [
+            'orders' => $orders,
+            'filters' => $filters,
+            'statusOptions' => $this->statusOptions(),
+            'availableDrivers' => $this->availableDrivers(),
+        ]);
+    }
+
+    public function export(Request $request)
+    {
+        $filters = $this->validatedFilters($request);
+
+        return response()->streamDownload(function () use ($filters): void {
+            $output = fopen('php://output', 'w');
+            if ($output === false) {
+                throw new \RuntimeException('Impossible de générer le fichier CSV.');
+            }
+
+            fwrite($output, "\xEF\xBB\xBF");
+
+            fputcsv($output, [
+                'Commande',
+                'Date',
+                'Client',
+                'E-mail',
+                'Téléphone livraison',
+                'Ville',
+                'Commune',
+                'Quartier',
+                'Adresse',
+                'Statut',
+                'Paiement',
+                'Sous-total (FCFA)',
+                'Frais livraison (FCFA)',
+                'Total (FCFA)',
+            ], ';', '"', '');
+
+            $this->ordersQuery($filters['search'], $filters['status'], $filters['zone'])
+                ->with('user')
+                ->lazyById(500)
+                ->each(function (Order $order) use ($output): void {
+                    fputcsv($output, [
+                        $order->id,
+                        $order->created_at?->format('Y-m-d H:i:s'),
+                        $this->safeCsvCell($order->user?->name),
+                        $this->safeCsvCell($order->user?->email),
+                        $this->safeCsvCell($order->delivery_phone),
+                        $this->safeCsvCell($order->delivery_city),
+                        $this->safeCsvCell($order->delivery_commune),
+                        $this->safeCsvCell($order->delivery_quartier),
+                        $this->safeCsvCell($order->delivery_address),
+                        $this->safeCsvCell($order->status),
+                        $this->safeCsvCell($order->payment_status),
+                        $order->subtotal,
+                        $order->delivery_fee,
+                        $order->total,
+                    ], ';', '"', '');
+                });
+
+            fclose($output);
+        }, 'commandes-'.now()->format('Y-m-d').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /**
+     * @return array{search: ?string, status: ?string, zone: ?string}
+     */
+    private function validatedFilters(Request $request): array
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', Rule::in(array_keys($this->statusOptions()))],
+            'zone' => ['nullable', 'string', 'max:120'],
+        ], [
+            'search.string' => 'La recherche doit être une chaîne de caractères.',
+            'search.max' => 'La recherche ne peut pas dépasser 120 caractères.',
+            'status.in' => 'Le statut sélectionné est invalide.',
+            'zone.string' => 'La zone doit être une chaîne de caractères.',
+            'zone.max' => 'La zone ne peut pas dépasser 120 caractères.',
+        ]);
+
+        return [
+            'search' => $filters['search'] ?? null,
+            'status' => $filters['status'] ?? null,
+            'zone' => $filters['zone'] ?? null,
+        ];
+    }
+
+    private function ordersQuery(?string $search, ?string $status, ?string $zone): Builder
+    {
+        return Order::query()
+            ->when($search, function (Builder $query, string $search): void {
                 $query->where(function ($query) use ($search) {
                     $query->where('id', $search)
                         ->orWhereHas('user', function ($query) use ($search) {
@@ -35,30 +133,25 @@ class OrderController extends Controller
                         });
                 });
             })
-            ->when($status, function ($query, $status) {
+            ->when($status, function (Builder $query, string $status): void {
                 $query->where('status', $status);
             })
-            ->when($zone, function ($query, $zone) {
+            ->when($zone, function (Builder $query, string $zone): void {
                 $query->where(function ($query) use ($zone) {
                     $query->where('delivery_city', 'like', "%{$zone}%")
                         ->orWhere('delivery_commune', 'like', "%{$zone}%")
                         ->orWhere('delivery_quartier', 'like', "%{$zone}%");
                 });
-            })
-            ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            });
+    }
 
-        return Inertia::render('Admin/Orders/Index', [
-            'orders' => $orders,
-            'filters' => [
-                'search' => $search,
-                'status' => $status,
-                'zone' => $zone,
-            ],
-            'statusOptions' => $this->statusOptions(),
-            'availableDrivers' => $this->availableDrivers(),
-        ]);
+    private function safeCsvCell(?string $value): string
+    {
+        $value ??= '';
+
+        return preg_match('/^[\s\x00-\x1F]*[=+\-@]/', $value) === 1
+            ? "'".$value
+            : $value;
     }
 
     public function show(Order $order)

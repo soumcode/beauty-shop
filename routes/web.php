@@ -261,6 +261,11 @@ Route::middleware([
             'index',
         ])->name('orders.index');
 
+        Route::get('/commandes/export.csv', [
+            OrderController::class,
+            'export',
+        ])->name('orders.export');
+
         Route::get('/commandes/{order}', [
             OrderController::class,
             'show',

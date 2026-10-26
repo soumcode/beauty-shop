@@ -117,6 +117,56 @@ class AdminOrderDriverAssignmentTest extends TestCase
             );
     }
 
+    public function test_admin_can_download_filtered_orders_as_a_formula_safe_csv(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+        ]);
+        $client = User::factory()->create([
+            'role' => 'client',
+            'name' => '=HYPERLINK("https://example.com")',
+        ]);
+        $order = $this->createOrder($client);
+        $order->update([
+            'delivery_commune' => 'Adjamé',
+            'delivery_address' => '=HYPERLINK("https://example.com")',
+        ]);
+        $otherOrder = $this->createOrder($client);
+        $otherOrder->update([
+            'delivery_commune' => 'Cocody',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.export', [
+            'zone' => 'Adjamé',
+        ]));
+
+        $response->assertDownload('commandes-'.now()->format('Y-m-d').'.csv');
+        $csv = $response->streamedContent();
+        $rows = array_map(
+            fn (string $row): array => str_getcsv($row, ';'),
+            preg_split('/\r?\n/', trim(substr($csv, 3)))
+        );
+
+        expect($csv)
+            ->toStartWith("\xEF\xBB\xBF")
+            ->toContain("'=HYPERLINK");
+        expect(array_column(array_slice($rows, 1), 0))
+            ->toBe([(string) $order->id]);
+        expect($rows[1][2])
+            ->toBe("'=HYPERLINK(\"https://example.com\")");
+    }
+
+    public function test_client_cannot_download_the_admin_orders_csv(): void
+    {
+        $client = User::factory()->create([
+            'role' => 'client',
+        ]);
+
+        $this->actingAs($client)
+            ->get(route('admin.orders.export'))
+            ->assertForbidden();
+    }
+
     public function test_admin_can_assign_an_available_driver_to_a_ready_order(): void
     {
         $admin = User::factory()->create([

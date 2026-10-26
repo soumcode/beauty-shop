@@ -91,13 +91,27 @@ export default function Index({
                 {}
                 <div className="mb-6">
 
-                    <h1 className="text-3xl font-bold">
-                        Commandes
-                    </h1>
-
-                    <p className="mt-2 text-muted-foreground">
-                        Gérez les commandes de votre boutique.
-                    </p>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h1 className="text-3xl font-bold">
+                                Commandes
+                            </h1>
+                            <p className="mt-2 text-muted-foreground">
+                                Gérez les commandes de votre boutique.
+                            </p>
+                        </div>
+                        <Button type="button" variant="outline" asChild className="min-h-11">
+                            <Link
+                                href={route('admin.orders.export', {
+                                    search: filters.search,
+                                    status: filters.status,
+                                    zone: filters.zone,
+                                })}
+                            >
+                                Exporter les résultats CSV
+                            </Link>
+                        </Button>
+                    </div>
 
                 </div>
 
