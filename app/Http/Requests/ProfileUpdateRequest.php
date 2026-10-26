@@ -22,6 +22,19 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'phone' => ['nullable', 'string', 'regex:/^(\+225|0)[0-9]{8,12}$/', 'max:30'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Le nom est requis.',
+            'email.required' => 'L\'adresse e-mail est requise.',
+            'email.email' => 'L\'adresse e-mail doit être valide.',
+            'email.unique' => 'Cette adresse e-mail est déjà utilisée.',
+            'phone.regex' => 'Le numéro de téléphone doit être un numéro valide de Côte d\'Ivoire.',
+        ];
+    }
+
 }
