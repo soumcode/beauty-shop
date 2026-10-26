@@ -41,4 +41,8 @@ return [
         'webhook_url' => env('GENIUSPAY_WEBHOOK_URL'),
     ],
 
+    'whatsapp' => [
+        'phone' => env('WHATSAPP_PHONE'),
+    ],
+
 ];

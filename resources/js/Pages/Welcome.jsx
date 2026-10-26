@@ -279,6 +279,7 @@ export default function Welcome({ categories = [], featuredProducts = [], review
                             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
                                 <li><Link href={route('home')}>Accueil</Link></li>
                                 <li><Link href={route('products.index')}>Produits</Link></li>
+                                <li><Link href={route('contact')}>Contact</Link></li>
                                 <li><Link href={route('login')}>Connexion</Link></li>
                             </ul>
                         </div>
@@ -288,6 +289,7 @@ export default function Welcome({ categories = [], featuredProducts = [], review
                             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
                                 <li>Abidjan, Côte d’Ivoire</li>
                                 <li>Livraison disponible à Abidjan</li>
+                                <li><Link href={route('contact')}>Nous contacter</Link></li>
                             </ul>
                         </div>
                     </div>

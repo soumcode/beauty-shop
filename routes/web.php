@@ -42,6 +42,17 @@ Route::get('/produits/{product:slug}', [
 Route::get('/panier', fn () => Inertia::render('Cart'))
     ->name('cart.index');
 
+Route::get('/contact', function () {
+    $phone = config('services.whatsapp.phone');
+    $digits = is_string($phone) ? preg_replace('/\D+/', '', $phone) : '';
+
+    return Inertia::render('Contact', [
+        'whatsappPhone' => is_string($digits) && strlen($digits) >= 8 && strlen($digits) <= 15
+            ? $digits
+            : null,
+    ]);
+})->name('contact');
+
 Route::post(
     '/webhooks/geniuspay',
     [GeniusPayWebhookController::class, 'handle']

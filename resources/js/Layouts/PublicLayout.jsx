@@ -86,6 +86,12 @@ export default function PublicLayout({ children }) {
                             <Search className="h-4 w-4" aria-hidden="true" />
                             Produits
                         </Link>
+                        <Link
+                            href={route('contact')}
+                            className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                        >
+                            Contact
+                        </Link>
                     </nav>
 
                     <div className="hidden items-center gap-3 md:flex">
@@ -173,6 +179,13 @@ export default function PublicLayout({ children }) {
                             >
                                 <Search className="h-5 w-5" aria-hidden="true" />
                                 Produits
+                            </Link>
+                            <Link
+                                href={route('contact')}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium hover:bg-muted"
+                            >
+                                Contact
                             </Link>
 
                             <Link
