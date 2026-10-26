@@ -3,46 +3,25 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\Auth\PasswordUpdateRequest;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    public function edit()
+    public function edit(): Response
     {
         return Inertia::render('Client/Profile', [
             'user' => auth()->user(),
         ]);
     }
 
-    public function update(Request $request)
+    public function update(ProfileUpdateRequest $request)
     {
         $user = auth()->user();
-
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-
-            'phone' => [
-                'nullable',
-                'string',
-                'max:30',
-            ],
-        ]);
-
-        $user->update($validated);
+        $user->update($request->validated());
 
         return back()->with(
             'success',
@@ -50,26 +29,13 @@ class ProfileController extends Controller
         );
     }
 
-    public function updatePassword(Request $request)
+    public function updatePassword(PasswordUpdateRequest $request)
     {
-        $validated = $request->validate([
-            'current_password' => [
-                'required',
-                'current_password',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-        ]);
-
         $user = auth()->user();
 
-        $user->password = $validated['password'];
-        $user->save();
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
 
         return back()->with(
             'success',
