@@ -56,6 +56,26 @@ export default function Show({
         )
     }
 
+    const order = delivery.order ?? {}
+    const customerName = order.delivery_name ?? order.user?.name ?? 'Non renseigné'
+    const customerPhone = order.delivery_phone ?? ''
+    const normalizedPhone = customerPhone
+        .replace(/\s+/g, '')
+        .replace(/^\+225/, '225')
+        .replace(/^00/, '')
+    const whatsappHref = normalizedPhone
+        ? `https://wa.me/225${normalizedPhone.replace(/^225/, '')}`
+        : null
+    const deliveryLocation = [
+        order.delivery_city,
+        order.delivery_commune,
+        order.delivery_quartier,
+        order.delivery_address,
+    ]
+        .filter(Boolean)
+        .join(', ') || 'Abidjan, Côte d’Ivoire'
+    const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deliveryLocation)}`
+
     const getVariant = (status) => {
         if (status === 'delivered') {
             return 'default'
@@ -152,7 +172,7 @@ export default function Show({
                 title={`Livraison #${delivery.id}`}
             />
 
-            <div className="min-h-screen bg-muted/30 p-6">
+            <div className="min-h-screen bg-muted/30 p-4 sm:p-6">
 
                 <div className="mx-auto max-w-6xl">
 
@@ -240,31 +260,39 @@ export default function Show({
                                         </p>
 
                                         <p className="font-medium">
-                                            {delivery.order?.delivery_name ??
-                                                delivery.order?.user?.name ??
-                                                'Non renseigné'}
+                                            {customerName}
                                         </p>
 
                                     </div>
 
-                                    {delivery.order?.delivery_phone && (
+                                    {customerPhone && (
                                         <div>
 
                                             <p className="text-sm text-muted-foreground">
                                                 Téléphone
                                             </p>
 
-                                            <a
-                                                href={`tel:${delivery.order.delivery_phone}`}
-                                                className="flex items-center gap-2 font-medium hover:underline"
-                                            >
-                                                <Phone className="h-4 w-4" />
+                                            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                                                <a
+                                                    href={`tel:${customerPhone}`}
+                                                    className="inline-flex items-center justify-center gap-2 rounded-md border bg-background px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted"
+                                                >
+                                                    <Phone className="h-4 w-4" />
+                                                    Appeler
+                                                </a>
 
-                                                {
-                                                    delivery.order
-                                                        .delivery_phone
-                                                }
-                                            </a>
+                                                {whatsappHref && (
+                                                    <a
+                                                        href={whatsappHref}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-600"
+                                                    >
+                                                        <Phone className="h-4 w-4" />
+                                                        WhatsApp
+                                                    </a>
+                                                )}
+                                            </div>
 
                                         </div>
                                     )}
@@ -289,39 +317,40 @@ export default function Show({
 
                                 </CardHeader>
 
-                                <CardContent className="space-y-2">
+                                <CardContent className="space-y-3">
 
-                                    <p>
-                                        <span className="font-medium">
-                                            Ville :
-                                        </span>{' '}
-                                        {delivery.order?.delivery_city ??
-                                            'Non renseignée'}
-                                    </p>
+                                    <div className="rounded-md border bg-background/60 p-3">
+                                        <p className="text-sm text-muted-foreground">
+                                            Destination
+                                        </p>
+                                        <p className="mt-1 font-medium">
+                                            {deliveryLocation}
+                                        </p>
+                                    </div>
 
-                                    <p>
-                                        <span className="font-medium">
-                                            Commune :
-                                        </span>{' '}
-                                        {delivery.order?.delivery_commune ??
-                                            'Non renseignée'}
-                                    </p>
+                                    <div className="flex flex-col gap-2 sm:flex-row">
+                                        <a
+                                            href={mapsHref}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border bg-background px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted"
+                                        >
+                                            <MapPin className="h-4 w-4" />
+                                            Ouvrir l'itinéraire
+                                        </a>
 
-                                    <p>
-                                        <span className="font-medium">
-                                            Quartier :
-                                        </span>{' '}
-                                        {delivery.order?.delivery_quartier ??
-                                            'Non renseigné'}
-                                    </p>
-
-                                    <p>
-                                        <span className="font-medium">
-                                            Adresse :
-                                        </span>{' '}
-                                        {delivery.order?.delivery_address ??
-                                            'Non renseignée'}
-                                    </p>
+                                        {customerPhone && whatsappHref && (
+                                            <a
+                                                href={whatsappHref}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-emerald-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-600"
+                                            >
+                                                <Phone className="h-4 w-4" />
+                                                Contacter
+                                            </a>
+                                        )}
+                                    </div>
 
                                 </CardContent>
 

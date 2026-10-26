@@ -72,14 +72,14 @@ export default function Index({ orders }) {
         <>
             <Head title="Mes commandes" />
 
-            <div className="space-y-8 p-6">
+            <div className="space-y-6 p-4 sm:space-y-8 sm:p-6">
                 {}
                 <div>
-                    <h1 className="text-3xl font-bold">
+                    <h1 className="text-2xl font-heading font-bold sm:text-3xl">
                         Mes commandes
                     </h1>
 
-                    <p className="text-muted-foreground">
+                    <p className="text-sm text-muted-foreground sm:text-base">
                         Consultez l'historique et le suivi de vos commandes.
                     </p>
                 </div>
@@ -99,7 +99,7 @@ export default function Index({ orders }) {
                                 commandes ici.
                             </p>
 
-                            <Button asChild className="mt-6">
+                            <Button asChild className="mt-6 font-semibold shadow-sm transition-all hover:shadow-md hover:bg-primary/90">
                                 <Link href={route('products.index')}>
                                     Voir les produits
                                 </Link>
@@ -240,6 +240,7 @@ export default function Index({ orders }) {
                                                                 'client.orders.show',
                                                                 order.id
                                                             )}
+                                                            className="flex w-full items-center justify-center sm:w-auto"
                                                         >
                                                             Voir la commande
                                                         </Link>

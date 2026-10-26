@@ -74,33 +74,33 @@ export default function Dashboard({
         <>
             <Head title="Dashboard Livreur" />
 
-            <div className="space-y-8 p-6">
+            <div className="space-y-6 p-4 sm:space-y-8 sm:p-6">
 
                 {/* En-tête */}
 
                 <div>
-                    <h1 className="text-3xl font-bold">
+                    <h1 className="text-2xl font-bold sm:text-3xl">
                         Bonjour, {user?.name} 👋
                     </h1>
 
-                    <p className="mt-2 text-muted-foreground">
+                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">
                         Bienvenue dans votre espace livreur.
                     </p>
                 </div>
 
                 {/* Statistiques */}
 
-                <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
+                <div className="grid gap-3 sm:gap-4 grid-cols-2 xl:grid-cols-5">
 
                     {statCards.map((stat) => {
                         const Icon = stat.icon
 
                         return (
-                            <Card key={stat.title} className="p-2">
+                            <Card key={stat.title} className="min-h-[120px] p-2">
 
                                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 
-                                    <CardTitle className="text-xs font-medium leading-tight">
+                                    <CardTitle className="text-[11px] font-medium leading-tight sm:text-xs">
                                         {stat.title}
                                     </CardTitle>
 
@@ -108,9 +108,9 @@ export default function Dashboard({
 
                                 </CardHeader>
 
-                                <CardContent>
+                                <CardContent className="px-0 pb-2">
 
-                                    <p className="text-2xl font-bold">
+                                    <p className="text-xl font-bold sm:text-2xl">
                                         {stat.value}
                                     </p>
 
@@ -145,11 +145,13 @@ export default function Dashboard({
                                 variant="outline"
                                 size="sm"
                                 asChild
+                                className="w-full sm:w-auto"
                             >
                                 <Link
                                     href={route(
                                         'livreur.deliveries.index'
                                     )}
+                                    className="flex w-full items-center justify-center"
                                 >
                                     Toutes les livraisons
                                     <ArrowRight className="ml-2 h-4 w-4" />

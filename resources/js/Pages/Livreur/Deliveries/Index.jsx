@@ -39,25 +39,25 @@ export default function Index({
         <>
             <Head title="Mes livraisons" />
 
-            <div className="min-h-screen bg-muted/30 p-6">
+            <div className="min-h-screen bg-muted/30 p-4 sm:p-6">
 
                 <div className="mx-auto max-w-6xl">
 
                     {/* En-tête */}
 
-                    <div className="mb-8">
+                    <div className="mb-6 sm:mb-8">
 
                         <div className="flex items-center gap-3">
 
                             <Truck className="h-8 w-8" />
 
-                            <h1 className="text-3xl font-bold">
+                            <h1 className="text-2xl font-bold sm:text-3xl">
                                 Mes livraisons
                             </h1>
 
                         </div>
 
-                        <p className="mt-2 text-muted-foreground">
+                        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
                             Consultez et gérez les commandes qui vous sont
                             attribuées.
                         </p>
@@ -90,15 +90,15 @@ export default function Index({
 
                             {deliveries.data.map((delivery) => (
 
-                                <Card key={delivery.id}>
+                                <Card key={delivery.id} className="overflow-hidden">
 
-                                    <CardHeader>
+                                    <CardHeader className="pb-3">
 
                                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
                                             <div>
 
-                                                <CardTitle>
+                                                <CardTitle className="text-lg sm:text-xl">
                                                     Commande #{delivery.order?.id}
                                                 </CardTitle>
 
@@ -112,6 +112,7 @@ export default function Index({
                                                 variant={getVariant(
                                                     delivery.status
                                                 )}
+                                                className="w-fit"
                                             >
                                                 {statusOptions[
                                                     delivery.status
@@ -122,9 +123,9 @@ export default function Index({
 
                                     </CardHeader>
 
-                                    <CardContent>
+                                    <CardContent className="pt-0">
 
-                                        <div className="grid gap-4 md:grid-cols-2">
+                                        <div className="grid gap-4 sm:grid-cols-2">
 
                                             {/* Client */}
 
@@ -134,14 +135,14 @@ export default function Index({
                                                     Client
                                                 </p>
 
-                                                <p className="mt-1 text-muted-foreground">
+                                                <p className="mt-1 text-sm text-muted-foreground sm:text-base">
                                                     {delivery.order?.delivery_name ??
                                                         delivery.order?.user?.name ??
                                                         'Non renseigné'}
                                                 </p>
 
                                                 {delivery.order?.delivery_phone && (
-                                                    <p className="text-sm text-muted-foreground">
+                                                    <p className="mt-1 text-sm text-muted-foreground">
                                                         {
                                                             delivery.order
                                                                 .delivery_phone
@@ -165,7 +166,7 @@ export default function Index({
 
                                                 </div>
 
-                                                <p className="mt-1 text-sm text-muted-foreground">
+                                                <p className="mt-1 text-sm text-muted-foreground sm:text-base">
 
                                                     {delivery.order?.delivery_commune ??
                                                         'Commune non renseignée'}
@@ -183,11 +184,12 @@ export default function Index({
 
                                         {/* Bouton */}
 
-                                        <div className="mt-6 flex justify-end">
+                                        <div className="mt-5 flex">
 
                                             <Button
                                                 variant="outline"
                                                 asChild
+                                                className="w-full sm:w-auto sm:ml-auto"
                                             >
 
                                                 <Link
