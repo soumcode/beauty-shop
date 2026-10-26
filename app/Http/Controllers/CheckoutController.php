@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreOrderRequest;
 use App\Mail\OrderConfirmedMail;
 use App\Models\Address;
+use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
@@ -15,6 +16,7 @@ use App\Services\GeniusPayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -54,6 +56,11 @@ class CheckoutController extends Controller
         return Inertia::render('Checkout', [
             'user' => $user,
             'addresses' => $addresses,
+            'deliveryZones' => DeliveryZone::query()
+                ->orderBy('city')
+                ->orderBy('commune')
+                ->get(['city', 'commune', 'delivery_fee', 'is_active']),
+            'defaultDeliveryFee' => DeliveryZone::DEFAULT_DELIVERY_FEE,
         ]);
     }
 
@@ -144,7 +151,21 @@ class CheckoutController extends Controller
                 }
 
                 $subtotal = round($subtotal, 2);
-                $deliveryFee = 2000;
+                $normalizedCity = Str::lower(trim($validated['city']));
+                $normalizedCommune = Str::lower(trim($validated['commune']));
+                $deliveryZone = DeliveryZone::query()
+                    ->lockForUpdate()
+                    ->get()
+                    ->first(fn (DeliveryZone $zone): bool => Str::lower(trim($zone->city)) === $normalizedCity
+                        && Str::lower(trim($zone->commune)) === $normalizedCommune);
+
+                if ($deliveryZone !== null && ! $deliveryZone->is_active) {
+                    throw ValidationException::withMessages([
+                        'commune' => 'La livraison n’est pas disponible dans cette zone.',
+                    ]);
+                }
+
+                $deliveryFee = $deliveryZone?->delivery_fee ?? DeliveryZone::DEFAULT_DELIVERY_FEE;
                 $promotion = null;
                 $discountAmount = 0;
 
@@ -293,6 +314,8 @@ class CheckoutController extends Controller
             }
 
             return redirect()->route('orders.confirmation', $order);
+        } catch (ValidationException $exception) {
+            throw $exception;
         } catch (\Throwable $exception) {
             report($exception);
 

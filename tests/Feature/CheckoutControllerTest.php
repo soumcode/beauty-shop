@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Category;
+use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -75,6 +76,95 @@ test('client can confirm an order and is redirected to its confirmation page', f
         ->actingAs(User::factory()->create())
         ->get(route('orders.confirmation', $order))
         ->assertNotFound();
+});
+
+test('checkout applies the active delivery-zone fee without trusting a submitted amount', function () {
+    $user = User::factory()->create();
+    $category = Category::create([
+        'name' => 'Parfums',
+        'slug' => 'parfums',
+    ]);
+    $product = Product::create([
+        'category_id' => $category->id,
+        'name' => 'Parfum Fresh',
+        'slug' => 'parfum-fresh',
+        'price' => 18000,
+        'stock' => 3,
+        'status' => 'active',
+    ]);
+    DeliveryZone::create([
+        'city' => 'Abidjan',
+        'commune' => 'Cocody',
+        'delivery_fee' => 1500,
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('checkout.store'), [
+            'name' => 'Awa',
+            'phone' => '0700000000',
+            'city' => 'abidjan',
+            'commune' => 'cocody',
+            'quartier' => 'Riviera',
+            'address' => 'Près de la pharmacie',
+            'payment_method' => 'cash_on_delivery',
+            'delivery_fee' => 1,
+            'items' => [
+                ['id' => $product->id, 'quantity' => 1],
+            ],
+        ])
+        ->assertRedirectToRoute('orders.confirmation', [
+            'order' => Order::query()->sole()->id,
+        ]);
+
+    $this->assertDatabaseHas('orders', [
+        'user_id' => $user->id,
+        'delivery_fee' => 1500,
+        'total' => 19500,
+    ]);
+});
+
+test('checkout rejects an inactive delivery zone without creating an order', function () {
+    $user = User::factory()->create();
+    $category = Category::create([
+        'name' => 'Parfums',
+        'slug' => 'parfums',
+    ]);
+    $product = Product::create([
+        'category_id' => $category->id,
+        'name' => 'Parfum Fresh',
+        'slug' => 'parfum-fresh',
+        'price' => 18000,
+        'stock' => 3,
+        'status' => 'active',
+    ]);
+    DeliveryZone::create([
+        'city' => 'Abidjan',
+        'commune' => 'Cocody',
+        'delivery_fee' => 1500,
+        'is_active' => false,
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('checkout'))
+        ->post(route('checkout.store'), [
+            'name' => 'Awa',
+            'phone' => '0700000000',
+            'city' => 'Abidjan',
+            'commune' => 'Cocody',
+            'quartier' => 'Riviera',
+            'address' => 'Près de la pharmacie',
+            'payment_method' => 'cash_on_delivery',
+            'items' => [
+                ['id' => $product->id, 'quantity' => 1],
+            ],
+        ])
+        ->assertSessionHasErrors([
+            'commune' => 'La livraison n’est pas disponible dans cette zone.',
+        ]);
+
+    $this->assertDatabaseCount('orders', 0);
+    expect($product->refresh()->stock)->toBe(3);
 });
 
 test('guest cannot confirm an order', function () {

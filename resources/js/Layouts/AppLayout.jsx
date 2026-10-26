@@ -39,6 +39,7 @@ const pageContexts = {
     'Admin/Categories/Edit': { label: 'Modifier la catégorie', icon: Pencil },
     'Admin/Categories/Index': { label: 'Catégories', icon: Tags },
     'Admin/Dashboard': { label: 'Dashboard', icon: LayoutDashboard },
+    'Admin/DeliveryZones/Index': { label: 'Tarifs de livraison', icon: MapPin },
     'Admin/Drivers/Create': { label: 'Nouveau livreur', icon: Plus },
     'Admin/Drivers/Edit': { label: 'Modifier le livreur', icon: Pencil },
     'Admin/Drivers/Index': { label: 'Livreurs', icon: Users },
@@ -165,6 +166,11 @@ export default function AppLayout({ children }) {
                 'admin.categories.index'
             ),
             icon: BarChart3,
+        },
+        {
+            label: 'Tarifs de livraison',
+            href: route('admin.delivery-zones.index'),
+            icon: MapPin,
         },
         {
             label: 'Commandes',

@@ -31,6 +31,8 @@ import { useCart } from '@/contexts/CartContext'
 export default function Checkout({
     user,
     addresses,
+    deliveryZones = [],
+    defaultDeliveryFee = 2000,
 }) {
     const {
         cartItems,
@@ -314,7 +316,16 @@ export default function Checkout({
     const subtotal =
         getCartTotal()
 
-    const deliveryFee = 2000
+    const normalizedCity = form.data.city.trim().toLocaleLowerCase()
+    const normalizedCommune = form.data.commune.trim().toLocaleLowerCase()
+    const selectedDeliveryZone = deliveryZones.find((zone) =>
+        zone.city.trim().toLocaleLowerCase() === normalizedCity
+        && zone.commune.trim().toLocaleLowerCase() === normalizedCommune
+    )
+    const deliveryZoneUnavailable = selectedDeliveryZone && !selectedDeliveryZone.is_active
+    const deliveryFee = selectedDeliveryZone?.is_active
+        ? Number(selectedDeliveryZone.delivery_fee)
+        : defaultDeliveryFee
 
     const total =
         subtotal -
@@ -608,6 +619,7 @@ export default function Checkout({
 
                                     <Input
                                         id="city"
+                                        list="delivery-city-options"
                                         value={
                                             form
                                                 .data
@@ -628,6 +640,11 @@ export default function Checkout({
                                         }
                                         placeholder="Abidjan"
                                     />
+                                    <datalist id="delivery-city-options">
+                                        {[...new Set(deliveryZones.filter((zone) => zone.is_active).map((zone) => zone.city))].map((city) => (
+                                            <option key={city} value={city} />
+                                        ))}
+                                    </datalist>
 
                                     {form.errors
                                         .city && (
@@ -651,6 +668,7 @@ export default function Checkout({
 
                                     <Input
                                         id="commune"
+                                        list="delivery-commune-options"
                                         value={
                                             form
                                                 .data
@@ -671,6 +689,14 @@ export default function Checkout({
                                         }
                                         placeholder="Cocody"
                                     />
+                                    <datalist id="delivery-commune-options">
+                                        {deliveryZones.filter((zone) =>
+                                            zone.is_active
+                                            && (!normalizedCity || zone.city.trim().toLocaleLowerCase() === normalizedCity)
+                                        ).map((zone) => (
+                                            <option key={`${zone.city}-${zone.commune}`} value={zone.commune} />
+                                        ))}
+                                    </datalist>
 
                                     {form.errors
                                         .commune && (
@@ -680,6 +706,11 @@ export default function Checkout({
                                                     .errors
                                                     .commune
                                             }
+                                        </p>
+                                    )}
+                                    {deliveryZoneUnavailable && (
+                                        <p className="text-sm text-destructive">
+                                            La livraison n’est pas disponible dans cette zone.
                                         </p>
                                     )}
 
@@ -879,6 +910,7 @@ export default function Checkout({
                             size="lg"
                             disabled={
                                 form.processing ||
+                                deliveryZoneUnavailable ||
                                 cartItems.length ===
                                     0
                             }

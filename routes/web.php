@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeliveryZoneController;
 use App\Http\Controllers\Admin\DriverController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -255,6 +256,13 @@ Route::middleware([
             AdminProductController::class,
             'stock',
         ])->name('stock.index');
+
+        Route::resource('delivery-zones', DeliveryZoneController::class)->only([
+            'index',
+            'store',
+            'update',
+            'destroy',
+        ]);
 
         Route::patch(
             '/promotions/{promotion}/toggle',
