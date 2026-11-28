@@ -37,6 +37,4 @@ ENV PORT=8080 \
     AUTORUN_LARAVEL_STORAGE_LINK=true \
     AUTORUN_LARAVEL_OPTIMIZE=true
 
-CMD ["sh", "-c", "if [ -n \"$ADMIN_BOOTSTRAP_PASSWORD\" ]; then php artisan app:bootstrap-admin; fi; exec /init"]
-
 EXPOSE 8080
