@@ -73,7 +73,9 @@ const pageContexts = {
 }
 
 export default function AppLayout({ children }) {
-    const { auth, component } = usePage()
+    const page = usePage()
+    const auth = page.props.auth
+    const component = page.component
 
     const user = auth?.user
     const pageContext = pageContexts[component] ?? {
