@@ -18,7 +18,10 @@ services:
       - key: APP_KEY
         generateValue: true
       - key: APP_URL
-        value: https://beauty-shop-soumcode.onrender.com
+        fromService:
+          name: beauty-shop-soumcode-lfqz
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
       - key: PORT
         value: "8080"
       - key: LOG_CHANNEL
