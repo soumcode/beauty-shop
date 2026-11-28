@@ -182,6 +182,11 @@ export default function AppLayout({ children }) {
             icon: Package,
         },
         {
+            label: 'Livreurs',
+            href: route('admin.drivers.index'),
+            icon: Users,
+        },
+        {
             label: 'Promotions',
             href: route(
                 'admin.promotions.index'
