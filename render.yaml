@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: beauty-shop-soumcode
+    runtime: docker
+    repo: https://github.com/soumcode/beauty-shop
+    branch: deploy/render-beautyshop
+    plan: free
+    region: ohio
+    autoDeploy: false
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Beauty Shop
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        value: https://beauty-shop-soumcode.onrender.com
+      - key: PORT
+        value: "8080"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: beauty-shop-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
