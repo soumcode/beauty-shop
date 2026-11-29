@@ -5,8 +5,11 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useState } from 'react';
 
 export default function Login({ status, canResetPassword }) {
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -74,16 +77,31 @@ export default function Login({ status, canResetPassword }) {
                                 </Link>
                             )}
                         </div>
-                        <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
-                            value={data.password}
-                            className="mt-2 block min-h-11 w-full rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground shadow-none focus:ring-2 focus:ring-ring"
-                            autoComplete="current-password"
-                            required
-                            onChange={(e) => setData('password', e.target.value)}
-                        />
+                        <div className="relative mt-2">
+                            <TextInput
+                                id="password"
+                                type={isPasswordVisible ? 'text' : 'password'}
+                                name="password"
+                                value={data.password}
+                                className="block min-h-11 w-full rounded-lg border border-input bg-background px-4 py-3 pr-12 text-sm text-foreground shadow-none focus:ring-2 focus:ring-ring"
+                                autoComplete="current-password"
+                                required
+                                onChange={(e) => setData('password', e.target.value)}
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setIsPasswordVisible((visible) => !visible)}
+                                aria-label={isPasswordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                                aria-pressed={isPasswordVisible}
+                                className="absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                            >
+                                {isPasswordVisible ? (
+                                    <EyeOff aria-hidden="true" className="h-4 w-4" />
+                                ) : (
+                                    <Eye aria-hidden="true" className="h-4 w-4" />
+                                )}
+                            </button>
+                        </div>
                         <InputError message={errors.password} className="mt-1.5" />
                     </div>
 
